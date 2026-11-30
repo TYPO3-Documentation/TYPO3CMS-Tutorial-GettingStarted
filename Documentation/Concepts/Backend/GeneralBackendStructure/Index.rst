@@ -8,8 +8,10 @@ General backend structure
 
 Here is a complete overview of the backend interface and its structure.
 
-..  figure:: /Images/ManualScreenshots/Backend/BackendAreasOverviewShort.png
-    :alt: Screenshot of the TYPO3 Backend after login, with annotated parts
+..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/BackendAreasOverview.png
+    :alt: Module "Content > Layout" of the page "Camino" with five framed
+        and numbered areas: the top bar (1), the module menu (2), the page
+        tree (3), the docheader (4), and the content area (5)
 
     Overview of the whole TYPO3 CMS backend
 

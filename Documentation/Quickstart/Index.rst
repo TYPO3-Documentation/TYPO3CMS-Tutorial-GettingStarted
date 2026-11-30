@@ -70,9 +70,11 @@ Open the backend URL of your installation, for example
 
 You should see something like the following:
 
-..  figure:: /Images/ManualScreenshots/Quickstart/backend.png
+..  figure:: /Images/GeneratedScreenshots/Quickstart/SystemInformation.png
     :zoom: gallery
-    :alt: Screenshot of the backend of a fresh TYPO3 v14.1 installation, with the system information window open
+    :alt: Dashboard of the backend with the open menu "System Information"
+        of the top bar, where the rows "TYPO3 Version" and "Installation
+        Method" (marked) show "15.0.0-dev" and "Composer mode"
 
     Check the system information: Version at least 14.1? Composer mode or Classic mode?
 
@@ -190,12 +192,11 @@ to apply changes.
 
     Choose a different color theme and adjust other settings.
 
-..  figure:: /Images/ManualScreenshots/ClearCache/clear_frontend_cache.png
+..  figure:: /Images/GeneratedScreenshots/Quickstart/ClearFrontendCache.png
     :zoom: gallery
-    :alt: Menu "Clear cache" of the top bar, with the options "Flush
-        frontend caches" and "Flush all caches". Arrows point at the
-        lightning button that opens the menu and at "Flush frontend
-        caches".
+    :alt: Open menu "Clear cache" of the lightning bolt button (marked) in
+        the top bar, with the entries "Flush frontend caches" (marked) and
+        "Flush all caches"
     :width: 250px
 
     Clear the frontend cache after saving the site settings.

@@ -37,6 +37,15 @@ const treeNode = (uid) => `#typo3-pagetree-tree .node[data-id="${uid}"]`;
 // The open context menu, which is outside of the module frame
 const contextMenu = '.context-menu >> visible=true';
 
+// Selects a page in the page tree, which opens it in the module. The tree
+// remembers the page selected last, also in another module, so a screenshot
+// that shows the tree selects its page, whatever ran before it.
+const selectPage = async (frame, uid) => {
+  await frame.page().locator(`${treeNode(uid)} .node-contentlabel`).click();
+  await frame.waitForLoadState('networkidle');
+  await frame.page().waitForTimeout(500);
+};
+
 // Opens the context menu of a page in the page tree
 const openPageMenu = async (frame, uid) => {
   await frame.page().locator(`${treeNode(uid)} .node-contentlabel`).click({ button: 'right' });
@@ -55,17 +64,46 @@ const outline = (locator, offset = 3) => locator.evaluate((element, space) => {
   element.style.outlineOffset = `${space}px`;
 }, offset);
 
+// Marks several elements with one frame, such as the two rows of the
+// docheader, which are elements of their own, in a frame or the window.
+// The frame is drawn inside the elements, "insetX" and "insetY" pixels from
+// their edges: neighbouring areas then keep a gap between their frames, and
+// rows keep off the edges of their menu. An element in a popover, such as
+// an open menu, gets the frame in the popover, which is drawn above the page.
+const outlineAll = (scope, selector, { insetX = 0, insetY = 0, radius = 0 } = {}) => scope.locator(selector).first().evaluate((first, [selector, insetX, insetY, radius]) => {
+  const boxes = [...first.ownerDocument.querySelectorAll(selector)].map((element) => element.getBoundingClientRect());
+  const left = Math.min(...boxes.map((box) => box.left)) + insetX;
+  const top = Math.min(...boxes.map((box) => box.top)) + insetY;
+  const frame = first.ownerDocument.createElement('div');
+  Object.assign(frame.style, {
+    position: 'fixed', left: `${left}px`, top: `${top}px`, zIndex: '10000', pointerEvents: 'none',
+    width: `${Math.max(...boxes.map((box) => box.right)) - insetX - left}px`,
+    height: `${Math.max(...boxes.map((box) => box.bottom)) - insetY - top}px`,
+    outline: '3px solid #ff8700', outlineOffset: '-3px', borderRadius: `${radius}px`,
+  });
+  (first.closest('[popover]') ?? first.ownerDocument.body).appendChild(frame);
+}, [selector, insetX, insetY, radius]);
+
 // An entry of the open context menu
 const menuItem = (label) => `${contextMenu} >> .context-menu-item[aria-label="${label}"]`;
 
 // A number in an orange circle at the lower right of an element, for a
 // screenshot whose text explains the numbered parts. 'before' puts it left
-// of the element, centered on its height.
+// of the element, centered on its height, and 'below' centered below it.
+// For an area of the backend, 'top' puts it centered inside its upper edge,
+// 'topRight' inside its upper right corner, and 'center' in its middle,
+// wherever the area has room.
 const badge = (locator, number, side = 'right') => locator.evaluate((element, [text, side]) => {
   const box = element.getBoundingClientRect();
-  const position = side === 'before'
-    ? { left: box.left - 32, top: box.top + box.height / 2 - 13 }
-    : { left: box.right - 12, top: box.bottom - 6 };
+  const positions = {
+    before: { left: box.left - 32, top: box.top + box.height / 2 - 13 },
+    below: { left: box.left + box.width / 2 - 13, top: box.bottom + 2 },
+    top: { left: box.left + box.width / 2 - 13, top: box.top + 10 },
+    topRight: { left: box.right - 40, top: box.top + 10 },
+    center: { left: box.left + box.width / 2 - 13, top: box.top + box.height / 2 - 13 },
+    right: { left: box.right - 12, top: box.bottom - 6 },
+  };
+  const position = positions[side];
   const circle = element.ownerDocument.createElement('span');
   circle.className = 'screenshot-badge';
   circle.textContent = text;
@@ -95,6 +133,18 @@ const openDropdown = '.module-docheader .dropdown-menu >> visible=true';
 // The TypoScript module
 const typoScriptUrl = (id) => moduleUrl('web/ts', id);
 
+// The Dashboard module
+const dashboardUrl = moduleUrl('dashboard');
+// An item of the top bar, such as "clearcache", and its open menu
+const toolbarItem = (name) => `[id$="-backend-toolbaritems-${name}toolbaritem"]`;
+const toolbarMenu = (name) => `${toolbarItem(name)} .dropdown-menu`;
+// Opens the menu of an item of the top bar
+const openToolbarMenu = async (frame, name) => {
+  await frame.page().locator(`${toolbarItem(name)} .toolbar-item-link`).first().click();
+  await frame.page().locator(toolbarMenu(name)).first().waitFor();
+  await frame.page().waitForTimeout(500);
+};
+
 // A field of a form, found by its name: the backend runs without debug
 // mode, which would show the field names
 const field = (name) => `.form-group:has([name$="[${name}]"]):not(:has(.form-group))`;
@@ -118,6 +168,159 @@ const newSiteConfiguration = async (frame) => {
 };
 
 const screenshots = {
+  // The areas of the backend, framed and numbered as in the text: the top
+  // bar (1), the module menu (2), the page tree (3), the docheader (4), and
+  // the content area (5)
+  'Concepts/Backend/BackendAreasOverview': {
+    url: layoutUrl(camino),
+    pageTree: true,
+    menu: 'Content',
+    prepare: async (frame) => {
+      const page = frame.page();
+      // Each frame a little inside its area, so that neighbouring frames
+      // keep the same gap. The breadcrumb and the buttons of the docheader
+      // are two rows of their own.
+      const area = { insetX: 4, insetY: 4, radius: 6 };
+      await outlineAll(page, '.scaffold-header', area);
+      await outlineAll(page, '.scaffold-sidebar', area);
+      await outlineAll(page, '[slot="navigation"]', area);
+      await outlineAll(frame, '.module-docheader', area);
+      await outlineAll(frame, '.module-body', area);
+      // Each number where the area has room, not on a label. The page tree
+      // is taller than the image, so its number is below the last page.
+      await badge(page.locator('.scaffold-header'), 1, 'top');
+      await badge(page.locator('.scaffold-sidebar'), 2, 'topRight');
+      await badge(page.locator(treeNode(newSite)), 3, 'below');
+      await badge(frame.locator('.module-docheader').first(), 4, 'top');
+      await badge(frame.locator('.module-body'), 5, 'top');
+    },
+    window: true,
+    clip: { width: 1280, height: 430 },
+  },
+  // The top bar, numbered from left to right as in the text
+  'Concepts/Backend/TopBar': {
+    url: layoutUrl(camino),
+    pageTree: true,
+    menu: 'Content',
+    prepare: async (frame) => {
+      const page = frame.page();
+      const items = [
+        page.locator('typo3-backend-sidebar-toggle'),
+        page.locator('.topbar-site'),
+        ...['livesearch', 'clearcache', 'systeminformation', 'bookmark', 'opendocument', 'user']
+          .map((name) => page.locator(`${toolbarItem(name)} .toolbar-item-link`)),
+      ];
+      for (const [index, item] of items.entries()) {
+        await badge(item.first(), index + 1, 'below');
+      }
+    },
+    window: true,
+    // Below the numbers
+    clip: { width: 1280, height: 92 },
+  },
+  // The "New Page Content" wizard of the content area of the Camino page,
+  // which grows with the window. The hero area above allows only the hero
+  // elements.
+  'Concepts/Backend/NewPageContentWizard': {
+    url: layoutUrl(camino),
+    // Narrow, as the wizard has few content elements in this installation
+    width: 800,
+    height: 600,
+    menu: 'Content',
+    prepare: async (frame) => {
+      await frame.locator('.t3js-page-column[data-colpos="0"]').getByRole('button', { name: 'Create new content' }).first().click();
+      await frame.page().locator('typo3-backend-modal dialog[open]').waitFor();
+      await frame.page().waitForTimeout(1000);
+      // The search field has the focus, which would look selected
+      await frame.page().evaluate(() => document.activeElement?.blur());
+      // The pointer stays where it clicked, which can be over an element
+      // of the wizard, which would look hovered
+      await frame.page().mouse.move(0, 0);
+      await frame.page().waitForTimeout(300);
+    },
+    modal: true,
+  },
+  // The button "View webpage" in the docheader of the Layout module
+  'Concepts/Backend/PreviewButton': {
+    width: 1000,
+    url: layoutUrl(camino),
+    menu: 'Content',
+    prepare: async (frame) => {
+      await outline(frame.getByRole('button', { name: 'View webpage' }).or(frame.getByRole('link', { name: 'View webpage' })).first(), 3);
+    },
+    window: true,
+    until: 'h1',
+  },
+  // The context menu of a page in the page tree, with "Show"
+  'Concepts/Backend/PreviewMenu': {
+    width: 1000,
+    url: layoutUrl(camino),
+    pageTree: true,
+    menu: 'Content',
+    prepare: async (frame) => {
+      await openPageMenu(frame, camino);
+      await outline(frame.page().locator(menuItem('Show')).first(), -3);
+    },
+    window: true,
+    untilOutside: contextMenu,
+    untilRight: true,
+  },
+  // The toolbar of the top bar, framed, with its open menu "Clear cache"
+  'Concepts/Cache/Toolbar': {
+    width: 1000,
+    url: dashboardUrl,
+    menu: 'Content',
+    prepare: async (frame) => {
+      await openToolbarMenu(frame, 'clearcache');
+      // Inside, as the top bar starts at the upper edge of the image
+      await outline(frame.page().locator('.scaffold-toolbar').first(), -3);
+    },
+    window: true,
+    untilOutside: toolbarMenu('clearcache'),
+    untilSpace: 12,
+  },
+  // The open menu "Clear cache" with the entry for the frontend caches,
+  // after the site settings were saved
+  'Quickstart/ClearFrontendCache': {
+    width: 1000,
+    url: sitesUrl,
+    prepare: async (frame) => {
+      await openToolbarMenu(frame, 'clearcache');
+      await outline(frame.page().locator(`${toolbarItem('clearcache')} .toolbar-item-link`).first(), 3);
+      await outline(frame.page().locator(`${toolbarMenu('clearcache')} .t3js-toolbar-cache-flush-action`).first(), -3);
+    },
+    window: true,
+    untilOutside: toolbarMenu('clearcache'),
+    untilSpace: 12,
+  },
+  // The open menu "System Information" of the top bar on the dashboard,
+  // with the version and the installation method, which the text asks to
+  // check
+  'Quickstart/SystemInformation': {
+    url: dashboardUrl,
+    menu: 'Content',
+    prepare: async (frame) => {
+      await openToolbarMenu(frame, 'systeminformation');
+      const row = (title) => frame.page().locator(`${toolbarMenu('systeminformation')} tr`, {
+        has: frame.page().locator('th', { hasText: title }),
+      });
+      // Rows that depend on the computer that takes the screenshots, and
+      // would change the image on every other one
+      for (const title of ['Debugger', 'GIT Revision', 'Operating System']) {
+        if (await row(title).count() > 0) {
+          await row(title).evaluate((element) => element.remove());
+        }
+      }
+      await outline(frame.page().locator(`${toolbarItem('systeminformation')} .toolbar-item-link`).first(), 3);
+      // One frame around both rows, which reach the edges of the menu
+      await row('TYPO3 Version').first().evaluate((element) => element.classList.add('screenshot-marked'));
+      await row('Installation Method').first().evaluate((element) => element.classList.add('screenshot-marked'));
+      await outlineAll(frame.page(), '.screenshot-marked', { insetX: 6, radius: 6 });
+    },
+    window: true,
+    untilOutside: toolbarMenu('systeminformation'),
+    untilSpace: 12,
+  },
   // The Sites > Setup module with the site of the Camino demo: the module
   // in the menu (1), and the buttons to edit the configuration (2) and the
   // settings (3) of the site
@@ -189,6 +392,7 @@ const screenshots = {
     url: typoScriptUrl(0),
     pageTree: true,
     prepare: async (frame) => {
+      await selectPage(frame, 0);
       await outline(frame.getByRole('link', { name: 'Start page', exact: true }).last(), 3);
     },
     window: true,
@@ -201,6 +405,7 @@ const screenshots = {
     url: typoScriptUrl(camino),
     pageTree: true,
     prepare: async (frame) => {
+      await selectPage(frame, camino);
       await frame.locator('.module-docheader .dropdown-toggle').first().click();
       await frame.locator(openDropdown).first().waitFor();
       await outline(frame.locator(openDropdown).first(), 3);
@@ -501,6 +706,8 @@ for (const name of names) {
     // image takes no more room on the page than it needs. "untilOutside"
     // names an element outside of the module frame, such as a context menu.
     // "untilSpace" is the space below the element, for a frame around it.
+    // With "untilRight", the image also ends right of the element, such as
+    // a context menu that leaves the rest of the window without interest.
     let clip = screenshot.clip && { x: 0, y: 0, ...screenshot.clip };
     if (screenshot.until || screenshot.untilOutside) {
       const until = screenshot.untilOutside
@@ -508,7 +715,8 @@ for (const name of names) {
         : await frame.locator(screenshot.until).last().boundingBox();
       const viewport = page.viewportSize();
       const space = screenshot.untilSpace ?? 4;
-      clip = { x: 0, y: 0, width: viewport.width, height: Math.min(until.y + until.height + space, viewport.height) };
+      const width = screenshot.untilRight ? Math.min(until.x + until.width + margin, viewport.width) : viewport.width;
+      clip = { x: 0, y: 0, width, height: Math.min(until.y + until.height + space, viewport.height) };
     }
     await save(name, await page.screenshot({ clip }));
     continue;

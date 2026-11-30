@@ -43,9 +43,12 @@ chapter :ref:`Backend layouts <t3tsref:backend-layouts>`.
 The "New Page Content" wizard
 =============================
 
-..  figure:: /Images/ManualScreenshots/Backend/NewPageContentWizard.png
+..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/NewPageContentWizard.png
     :zoom: lightbox
-    :alt: Screenshot of a "New page content" wizard in a standard TYPO3 installation
+    :alt: Dialog "New Page Content" with a search field, the groups "Typical
+        page content", "Teaser", and "Form elements", and the content
+        elements "Regular Text Element", "Text & Images", "Author card",
+        and "Testimonial"
 
     The "New page content" wizard
 
@@ -123,10 +126,16 @@ The preview function in TYPO3 allows you to check pages before publishing them.
         the page tree. Click the ´show´ icon in the appearing context menu.
         The page will open in a new tab.
 
-    ..  figure:: /Images/ManualScreenshots/Backend/previewMenue.png
+    ..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/PreviewMenu.png
+        :zoom: lightbox
+        :alt: Context menu of the page "Camino" in the page tree, with the
+            entry "Show" (marked)
 
 #.  Preview button in the top bar
 
     *   You can preview the page via clicking the button in the top bar.
 
-    ..  figure:: /Images/ManualScreenshots/Backend/previewButton.png
+    ..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/PreviewButton.png
+        :zoom: lightbox
+        :alt: Module "Content > Layout" of the page "Camino", with the button
+            "View webpage" (marked) in the docheader
