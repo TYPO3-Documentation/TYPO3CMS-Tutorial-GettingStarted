@@ -32,7 +32,11 @@ Here are the main ways to clear caches in TYPO3 13:
     *   In the Backend, look for the Clear cache icon, which resembles a
         lightning bolt. You can find this in the `top bar <https://docs.typo3.org/permalink/t3start:top-bar>`_.
 
-        ..  figure:: /Images/ManualScreenshots/ClearCache/Toolbar.png
+        ..  figure:: /Images/GeneratedScreenshots/Concepts/Cache/Toolbar.png
+            :zoom: lightbox
+            :alt: Toolbar of the top bar (marked) with the open menu "Clear
+                cache" of its lightning bolt button, with the entries "Flush
+                frontend caches" and "Flush all caches"
 
     *   For deeper cache management, you can use the Install Tool:
         In :guilabel:`System > Maintenance` you can find the option to
