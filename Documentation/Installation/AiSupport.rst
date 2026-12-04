@@ -223,6 +223,9 @@ follow these rules:
 *   **Ask which tools it called.** An answer without a tool call comes from the
     language model. Your AI client does not always call the server by itself.
     In this case, write "Look this up with the TYPO3 Dev Companion."
+*   **Ask where a fact comes from,** especially for prices, maintainers, and
+    versions. Your AI client may answer from the memory of its language model.
+    In our tests, it said so, and corrected itself one answer later.
 *   **Read the report at the end.** Your AI client may guess, and tell you
     only afterwards. In our tests, it corrected an impossible date in the
     content without asking.
@@ -283,6 +286,24 @@ your AI client:
 
     ddev composer update typo3/dev-companion
     ddev exec vendor/bin/typo3-dev-companion update
+
+..  _ai-support-clone:
+
+Clone a project that uses the TYPO3 Dev Companion
+=================================================
+
+Git contains the server configuration in :file:`.mcp.json`, but not the task
+skills. If you clone such a project, install the skills again. Replace
+`<client>` with the name of your AI client:
+
+..  code-block:: bash
+
+    ddev start
+    ddev composer install
+    ddev exec vendor/bin/typo3-dev-companion install --agent=<client>
+
+The command :bash:`ddev exec vendor/bin/typo3-dev-companion update` does not
+help here. It only updates skills that are already installed.
 
 ..  _ai-support-more:
 
