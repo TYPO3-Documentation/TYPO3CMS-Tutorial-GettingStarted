@@ -620,7 +620,9 @@ const save = async (name, image) => {
 };
 
 const names = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(screenshots);
-for (const name of names) {
+
+// Takes one screenshot
+const take = async (name) => {
   const screenshot = screenshots[name];
   if (screenshot === undefined) {
     throw new Error(`Unknown screenshot "${name}"`);
@@ -645,7 +647,7 @@ for (const name of names) {
     const image = await window.screenshot({ clip });
     await context.close();
     await save(name, image);
-    continue;
+    return;
   }
   page = await login(screenshot.user ?? defaultUser);
   await page.setViewportSize({
@@ -694,12 +696,12 @@ for (const name of names) {
     await save(name, await page.screenshot({
       clip: { x: box.x - margin, y: box.y - margin, width: box.width + 2 * margin, height: box.height + 2 * margin },
     }));
-    continue;
+    return;
   }
   if (screenshot.modal) {
     // Only the dialog: the page behind it does not belong to the example
     await save(name, await page.locator('typo3-backend-modal dialog[open]').screenshot());
-    continue;
+    return;
   }
   if (screenshot.window) {
     // The whole backend. It ends below the element named in "until", so the
@@ -719,7 +721,7 @@ for (const name of names) {
       clip = { x: 0, y: 0, width, height: Math.min(until.y + until.height + space, viewport.height) };
     }
     await save(name, await page.screenshot({ clip }));
-    continue;
+    return;
   }
   // Bounding boxes are relative to the page, also for elements in the frame
   // The page tree and dialogs are outside of the module frame
@@ -749,5 +751,23 @@ for (const name of names) {
       height: Math.max(...boxes.map((box) => box.y + box.height)) + space - top,
     },
   }));
+};
+
+// A screenshot that fails, such as after a change in the Core, keeps its old
+// image, and the others are still taken. The run fails at the end and names
+// the screenshots that failed.
+const failed = [];
+for (const name of names) {
+  try {
+    await take(name);
+  } catch (error) {
+    console.error(`${name}.png failed, the old image stays:`);
+    console.error(error);
+    failed.push(name);
+  }
 }
 await browser.close();
+if (failed.length > 0) {
+  console.error(`\n${failed.length} screenshot(s) failed:\n${failed.map((name) => `  ${name}`).join('\n')}`);
+  process.exitCode = 1;
+}
