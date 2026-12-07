@@ -21,7 +21,7 @@ const moduleUrl = (path, id) => `${baseUrl}/typo3/module/${path}${id === undefin
 const margin = 12;
 
 // The uids of the records that create-records.php created
-const { startPage, newSite, camino } = JSON.parse(readFileSync('../../var/screenshot-records.json', 'utf8'));
+const { startPage, newSite, camino, packingList, footerNavigation } = JSON.parse(readFileSync('../../var/screenshot-records.json', 'utf8'));
 
 // The Content > Layout module
 const layoutUrl = (id) => moduleUrl('web/layout', id);
@@ -40,10 +40,39 @@ const contextMenu = '.context-menu >> visible=true';
 // Selects a page in the page tree, which opens it in the module. The tree
 // remembers the page selected last, also in another module, so a screenshot
 // that shows the tree selects its page, whatever ran before it.
+// A page that is selected already is not clicked: the click would load the
+// module again, which shows a progress bar.
 const selectPage = async (frame, uid) => {
+  if (await frame.page().locator(`${treeNode(uid)}[aria-selected="true"]`).count() > 0) {
+    return;
+  }
   await frame.page().locator(`${treeNode(uid)} .node-contentlabel`).click();
   await frame.waitForLoadState('networkidle');
+  // Until the progress bar of the module is gone
+  await frame.page().waitForTimeout(1500);
+};
+
+// Expands a page of the page tree, unless it is expanded already. The tree
+// remembers it for the next screenshots, so the runner collapses it again
+// once the screenshot is taken, see collapseExpandedPages().
+const expandPage = async (frame, uid) => {
+  const toggle = frame.page().locator(`${treeNode(uid)}[aria-expanded="false"] .node-toggle`);
+  if (await toggle.count() > 0) {
+    await toggle.first().click();
+    // The page would look hovered and focused
+    await frame.page().mouse.move(0, 0);
+    await frame.page().evaluate(() => document.activeElement?.blur());
+    await frame.page().waitForTimeout(500);
+  }
+};
+
+// Opens the context menu of a record in a module, such as a content element
+// in the Records module or a file in the Media module, with its icon
+const openRecordMenu = (table) => async (frame) => {
+  await frame.locator(`[data-contextmenu-table="${table}"][data-contextmenu-trigger]`).first().click();
+  await frame.page().locator(contextMenu).first().waitFor();
   await frame.page().waitForTimeout(500);
+  await frame.page().evaluate(() => document.activeElement?.blur());
 };
 
 // Opens the context menu of a page in the page tree
@@ -168,6 +197,110 @@ const newSiteConfiguration = async (frame) => {
 };
 
 const screenshots = {
+  // The page tree of the Camino demo, with its pages and the footer
+  // navigation expanded
+  'Concepts/Backend/PageTree/PageTree': {
+    width: 1000,
+    url: layoutUrl(packingList),
+    pageTree: true,
+    menu: 'Content',
+    prepare: async (frame) => {
+      await selectPage(frame, packingList);
+      await expandPage(frame, camino);
+      await expandPage(frame, footerNavigation);
+    },
+    window: true,
+    untilOutside: '#typo3-pagetree-tree .node >> nth=-1',
+    untilSpace: 16,
+  },
+  // The root page of the Camino demo below the top node of the page tree.
+  // Another page is selected, as the frame would not show on a selected one.
+  'Concepts/Backend/PageTree/RootPage': {
+    width: 1000,
+    url: layoutUrl(packingList),
+    pageTree: true,
+    menu: 'Content',
+    prepare: async (frame) => {
+      await selectPage(frame, packingList);
+      await expandPage(frame, camino);
+      await expandPage(frame, footerNavigation);
+      // A frame of its own, as the row of the tree draws no outline
+      await outlineAll(frame.page(), treeNode(camino), { insetX: 2, insetY: 1, radius: 4 });
+    },
+    window: true,
+    untilOutside: '#typo3-pagetree-tree .node >> nth=-1',
+    untilSpace: 16,
+  },
+  // The context menu of a page in the page tree
+  'Concepts/Backend/PageTree/ContextMenu': {
+    width: 1000,
+    url: layoutUrl(packingList),
+    pageTree: true,
+    menu: 'Content',
+    prepare: async (frame) => {
+      await selectPage(frame, packingList);
+      await openPageMenu(frame, packingList);
+    },
+    window: true,
+    untilOutside: contextMenu,
+    untilRight: true,
+  },
+  // The page "Packing List" in the frontend, down to its header with the
+  // main menu. The page has no headline to end the image below.
+  'Concepts/Backend/PageTree/Frontend': {
+    loggedOut: true,
+    url: `${baseUrl}/camino/packing-list`,
+    prepare: async () => {},
+    until: 'header',
+  },
+  // The Content > Preview module with the Camino page
+  'Concepts/Backend/PageTree/PreviewModule': {
+    url: moduleUrl('page-preview', camino),
+    pageTree: true,
+    menu: 'Content',
+    prepare: async (frame) => {
+      await selectPage(frame, camino);
+    },
+    window: true,
+    clip: { width: 1280, height: 640 },
+  },
+  // The button that collapses the page tree
+  'Concepts/Backend/PageTree/CollapsePageTree': {
+    width: 1000,
+    url: layoutUrl(packingList),
+    pageTree: true,
+    menu: 'Content',
+    prepare: async (frame) => {
+      await selectPage(frame, packingList);
+      await outline(frame.page().locator('typo3-backend-content-navigation-toggle[action="collapse"]').first(), 3);
+    },
+    window: true,
+    until: 'h1',
+  },
+  // The context menu of a content element in the Content > Records module
+  'Concepts/Backend/ContextMenu/Records': {
+    width: 1000,
+    url: moduleUrl('content/records', packingList),
+    menu: 'Content',
+    prepare: openRecordMenu('tt_content'),
+    window: true,
+    untilOutside: contextMenu,
+  },
+  // The context menu of a file in the Media module, which shows the files
+  // as tiles and opens the menu of a file with a right click
+  'Concepts/Backend/ContextMenu/Media': {
+    width: 1000,
+    url: moduleUrl('file/list', '1:/camino/'),
+    menu: 'Content',
+    prepare: async (frame) => {
+      await frame.locator('[data-filelist-type="file"]').first().click({ button: 'right' });
+      await frame.page().locator(contextMenu).first().waitFor();
+      await frame.page().waitForTimeout(500);
+      await frame.page().evaluate(() => document.activeElement?.blur());
+    },
+    window: true,
+    untilOutside: contextMenu,
+  },
   // The areas of the backend, framed and numbered as in the text: the top
   // bar (1), the module menu (2), the page tree (3), the docheader (4), and
   // the content area (5)
@@ -620,7 +753,9 @@ const save = async (name, image) => {
 };
 
 const names = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(screenshots);
-for (const name of names) {
+
+// Takes one screenshot
+const take = async (name) => {
   const screenshot = screenshots[name];
   if (screenshot === undefined) {
     throw new Error(`Unknown screenshot "${name}"`);
@@ -631,6 +766,9 @@ for (const name of names) {
     const window = await context.newPage();
     await window.goto(screenshot.url);
     await window.waitForLoadState('networkidle');
+    if (process.env.DUMP) {
+      writeFileSync(`../../var/${name.replaceAll('/', '_')}-window.html`, await window.content());
+    }
     await screenshot.prepare(window);
     await window.waitForTimeout(500);
     let clip;
@@ -645,7 +783,7 @@ for (const name of names) {
     const image = await window.screenshot({ clip });
     await context.close();
     await save(name, image);
-    continue;
+    return;
   }
   page = await login(screenshot.user ?? defaultUser);
   await page.setViewportSize({
@@ -694,12 +832,12 @@ for (const name of names) {
     await save(name, await page.screenshot({
       clip: { x: box.x - margin, y: box.y - margin, width: box.width + 2 * margin, height: box.height + 2 * margin },
     }));
-    continue;
+    return;
   }
   if (screenshot.modal) {
     // Only the dialog: the page behind it does not belong to the example
     await save(name, await page.locator('typo3-backend-modal dialog[open]').screenshot());
-    continue;
+    return;
   }
   if (screenshot.window) {
     // The whole backend. It ends below the element named in "until", so the
@@ -719,7 +857,7 @@ for (const name of names) {
       clip = { x: 0, y: 0, width, height: Math.min(until.y + until.height + space, viewport.height) };
     }
     await save(name, await page.screenshot({ clip }));
-    continue;
+    return;
   }
   // Bounding boxes are relative to the page, also for elements in the frame
   // The page tree and dialogs are outside of the module frame
@@ -749,5 +887,53 @@ for (const name of names) {
       height: Math.max(...boxes.map((box) => box.y + box.height)) + space - top,
     },
   }));
+};
+
+// A screenshot that fails, such as after a change in the Core, keeps its old
+// image, and the others are still taken. The run fails at the end and names
+// the screenshots that failed.
+// Collapses every page of the page tree but its top node, the deepest
+// first, as at the start of the run. Besides expandPage(), the backend
+// expands the pages above the page that a module opens, and the tree
+// remembers both for the next screenshots.
+const collapseExpandedPages = async () => {
+  // A context menu or a dialog that a screenshot left open would take the
+  // clicks. Loading the backend again closes them.
+  await page.reload();
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(500);
+  const expanded = page.locator('#typo3-pagetree-tree .node[aria-expanded="true"]:not([data-id="0"]) .node-toggle');
+  for (let count = await expanded.count(); count > 0; count = await expanded.count()) {
+    if (!await expanded.last().isVisible()) {
+      return;
+    }
+    await expanded.last().click();
+    await page.waitForTimeout(500);
+  }
+};
+
+const failed = [];
+for (const name of names) {
+  try {
+    await take(name);
+    // A screenshot without a login uses a window of its own
+    if (!screenshots[name].loggedOut) {
+      await collapseExpandedPages();
+    }
+  } catch (error) {
+    console.error(`${name}.png failed, the old image stays:`);
+    console.error(error);
+    failed.push(name);
+    // The screen as it was when the screenshot failed
+    if (process.env.DUMP && page) {
+      const file = `../../var/${name.replaceAll('/', '_')}-failed`;
+      writeFileSync(`${file}-window.html`, await page.content());
+      writeFileSync(`${file}.html`, await page.frame({ name: 'list_frame' })?.content() ?? '');
+    }
+  }
 }
 await browser.close();
+if (failed.length > 0) {
+  console.error(`\n${failed.length} screenshot(s) failed:\n${failed.map((name) => `  ${name}`).join('\n')}`);
+  process.exitCode = 1;
+}
