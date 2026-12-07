@@ -87,15 +87,18 @@ If you see an error message instead, see
 Adding content to your website
 ==============================
 
-If you selected the default site preset during installation,
-a basic website should have been created.
+If you installed the default theme Camino, as in the DDEV commands above, the
+setup has created the demo site of the theme, with the root page "Camino" and
+a few pages below it.
 
-..  figure:: /Images/ManualScreenshots/Quickstart/content_module.png
+..  figure:: /Images/GeneratedScreenshots/Quickstart/ContentModule.png
     :zoom: gallery
-    :alt: Screenshot of the "Layout" module, containing the automatically created page
+    :alt: Module "Content > Layout" (1) with the page "Camino" (2) selected in
+        the page tree, the button "View webpage" (3), and the content element
+        "What Is the Camino de Compostela?" (4)
     :width: 500px
 
-    Go to module :guilabel:`Content > Layout` and choose the "Home" page.
+    Go to module :guilabel:`Content > Layout` and choose the "Camino" page.
     View the webpage and edit some content.
 
 If no root page was created during setup, you will need to
@@ -106,19 +109,21 @@ and
 You will also need to `edit the site configuration <https://docs.typo3.org/permalink/t3start:edit-site-configuration>`_
 in order to add the "Theme:Camino" site set.
 
-..  figure:: /Images/ManualScreenshots/Theme/NewSite.png
-    :alt: Frontend screenshot of a website using the default theme "Camino" with text "Welcome to your default website"
+..  figure:: /Images/GeneratedScreenshots/Installation/NewSite.png
+    :alt: Root page "Camino" of the demo site in the frontend, with the main
+        menu "Camino Route Comparison", "Packing List", and "FAQs", and the
+        headline "Walk the Camino de Compostela"
     :zoom: lightbox
     :width: 500px
 
     After clicking :guilabel:`View webpage`, you should see the frontend of the website.
 
-..  figure:: /Images/ManualScreenshots/Quickstart/content_editing.png
+..  figure:: /Images/GeneratedScreenshots/Quickstart/ContentEditing.png
     :zoom: gallery
-    :alt: Form "Edit Page Content" of the content element "Welcome to your
-        default website" on page "Home", with the field "Header" (1), the
-        field "Rank / Hierarchy" (2), the toolbar of the rich text editor
-        in the field "Text" (3), and the button "Save" (4)
+    :alt: Form of the content element "What Is the Camino de Compostela?"
+        on the page "Camino", with the field "Header" (1), the field "Rank /
+        Hierarchy" (2), the toolbar of the rich text editor in the field
+        "Text" (3), and the button "Save" (4)
     :width: 500px
 
     Edit the content and save your changes.
@@ -141,9 +146,10 @@ In the page tree, you can add new pages via drag and drop:
 
     Drag a standard page into the page tree.
 
-..  figure:: /Images/ManualScreenshots/Quickstart/page_enable.png
+..  figure:: /Images/GeneratedScreenshots/Quickstart/PageEnable.png
     :zoom: gallery
-    :alt: Screenshot of the page tree showing a newly added page being enabled
+    :alt: Context menu of the disabled page "FAQs" in the page tree, with the
+        pointer on the entry "Enable"
     :width: 250px
 
     By default, newly added pages are hidden; therefore, you must enable them
