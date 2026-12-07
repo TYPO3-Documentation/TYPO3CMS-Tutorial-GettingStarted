@@ -20,15 +20,20 @@ the arrow to the left of each page.
 
 2.  Look at the page tree in the backend:
 
-    For example, click on the arrow next to the page called "Congratulations",
-    and then "Content Examples".
+    For example, click on the arrow next to the page called "Camino",
+    and then "Footer navigation".
 
     Your page tree should look like this:
 
-    ..  figure:: /Images/ManualScreenshots/PageTree/PageTree.png
+    ..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/PageTree/PageTree.png
         :class: with-shadow
+        :alt: Page tree with the root page "Camino" expanded, which holds the
+            pages "Camino Route Comparison", "Packing List", and "FAQs", and
+            the folder "Footer navigation" with the pages "Imprint" and
+            "Privacy"
 
-        The page tree with the "Content Examples" page expanded
+        The page tree with the pages "Camino" and "Footer navigation"
+        expanded
 
 
 3.  View page in the frontend:
@@ -36,23 +41,26 @@ the arrow to the left of each page.
     To view the page in the frontend, click on the :guilabel:`View webpage`
     icon in the Docheader.
 
-    ..  figure:: /Images/ManualScreenshots/Modules/Layout/ViewWebpage.png
+    ..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/PreviewButton.png
         :class: with-shadow
+        :alt: Module "Content > Layout" of the page "Camino", with the button
+            "View webpage" (marked) in the docheader
 
         View current page in the frontend
 
 4.  Now take a look at the navigation in the frontend.
 
-    Click on :guilabel:`CONTENT EXAMPLES` in the main menu on top and then
-    select :guilabel:`Media` from the sub-menu:
+    Click on :guilabel:`Packing List` in the main menu on top:
 
-    ..  figure:: /Images/ManualScreenshots/Frontend/FrontendPage.png
-        :alt: Frontend of the Introduction Package
+    ..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/PageTree/Frontend.png
+        :alt: Header of the website "Camino" with the main menu "Camino Route
+            Comparison", "Packing List", and "FAQs", where "Packing List" is
+            the current page
         :class: with-shadow
 
-The main menu on top of your website corresponds to the first
-level menu pages in the page tree. The sub-menu of the :guilabel:`"Content Examples"`
-page in the frontend corresponds to the entries beneath "Content Examples" in the page tree.
+The main menu on top of your website corresponds to the pages on the first
+level below the root page "Camino" in the page tree. The pages in the folder
+"Footer navigation" are not part of the main menu.
 
 ..  _working-with-the-page-tree:
 
@@ -70,10 +78,12 @@ Root page
     The top node with the TYPO3 logo is a special container which is used
     to store shared resources such as file mounts and backend user records.
 
-..  figure:: /Images/ManualScreenshots/PageTree/RootPage.png
+..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/PageTree/RootPage.png
     :class: with-shadow
+    :alt: Page tree with the root page "Camino" (marked), which has a globe
+        icon, below the top node "Getting Started" with the TYPO3 logo
 
-    Root page of the Introduction Package
+    The root page "Camino" of the demo site
 
 
 Modules:
@@ -88,10 +98,14 @@ Context menu:
     A click on the page icon will open the context menu. **Or**, you
     can right click on the whole page title.
 
-    ..  figure:: /Images/ManualScreenshots/PageTree/ContextMenu.png
+    ..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/PageTree/ContextMenu.png
         :class: with-shadow
+        :alt: Context menu of the page "Packing List" in the page tree, with
+            the entries "Show", "Edit", "New subpage", "Info", "Show QR code",
+            "Copy", "Cut", "More options...", "Disable", "Delete",
+            "History/Undo", and "Clear cache for this page"
 
-        The contextual menu in the Media module
+        The context menu of a page in the page tree
 
 
 ..  index:: Page tree; Context menu
@@ -107,25 +121,7 @@ page related functions. Here is what these options do:
 
 -   **Edit**: Lets you edit the page properties
 
--   **New**: Create a new page
-
-
-..  important::
-
-    This creates a new page under the current page on the same level in the page
-    tree:
-
-    ..  code-block:: none
-
-        parent
-         |
-         ---> current page
-         |
-         ---> new page
-
-    If you wish to create a new page as a subpage of the current page, use "More options"
-    > 'Create New' wizard" or
-    :ref:`create new pages with drag and drop <new-page-drag-and-drop>`.
+-   **New subpage**: Creates a new page as a subpage of the current page:
 
     ..  code-block:: none
 
@@ -135,8 +131,13 @@ page related functions. Here is what these options do:
               |
               ---> new page
 
+    To create a page in another place, you can also
+    :ref:`create new pages with drag and drop <new-page-drag-and-drop>`.
 
 -   **Info**: Displays information about the page
+
+-   **Show QR code**: Shows a QR code with the address of the page in the
+    frontend, to open it on a phone
 
 -   **Copy**: Copies the page
 
@@ -144,10 +145,17 @@ page related functions. Here is what these options do:
 
 -   **More options**:
 
-    -   **More options ... > 'Create New' wizard**: Same as "New", but you can select where
-        the new page is to be created.
+    -   **More options ... > Sort sub pages**: Changes the order of the
+        subpages of the page
 
-    -   ...
+    -   **More options ... > Create multiple pages**: Creates several pages at
+        once
+
+    -   **More options ... > Mount as treeroot**: Shows only this page and its
+        subpages in the page tree
+
+    -   **More options ... > Show in menu** or **Hide in menu**: Shows or hides
+        the page in the menus of the website
 
     -   **More options ... > Export**: Opens the export tool and preselects the selected page
 
@@ -161,6 +169,9 @@ page related functions. Here is what these options do:
 
 -   **History/Undo**: Shows the change history of the page (who did which
     changes when)
+
+-   **Clear cache for this page**: Removes the page from the cache, so the
+    frontend shows your changes
 
 
 ..  index:: Pages; Create
@@ -199,12 +210,15 @@ You can also create new pages using drag and drop.
 The view module
 ===============
 
-It is also possible to view a page without having to leave the backend. By selecting the View module,
-backend users are able to preview individual pages and test them against various screen sizes,
-by accessing the drop-down menu at the top.
+It is also possible to view a page without having to leave the backend. By
+selecting the :guilabel:`Content > Preview` module, backend users are able to
+preview individual pages and test them against various screen sizes, by
+accessing the drop-down menu at the top.
 
-..  figure:: /Images/ManualScreenshots/Modules/ViewModule.png
-    :alt: Viewing a page directly in the backend
+..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/PageTree/PreviewModule.png
+    :alt: Module "Content > Preview" with the page "Camino" in a frame of
+        320 by 480 pixels, and the drop-down menu "Custom" to choose another
+        screen size above it
     :class: with-shadow
 
 
@@ -214,11 +228,13 @@ by accessing the drop-down menu at the top.
 Collapsing the page tree
 ========================
 
-The page tree can be collapsed to gain screen space, by clicking on the second icon
-on the left in the top bar.
+The page tree can be collapsed to gain screen space, by clicking on the icon
+to the right of the search field of the page tree.
 
-..  figure:: /Images/ManualScreenshots/PageTree/CollapsePageTree.png
+..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/PageTree/CollapsePageTree.png
     :class: with-shadow
+    :alt: Page tree with the button "Hide navigation" (marked) to the right of
+        its search field
 
     Collapse or expand the page tree
 
