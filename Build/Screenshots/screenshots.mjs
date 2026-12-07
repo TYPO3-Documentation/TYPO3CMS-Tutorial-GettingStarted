@@ -21,7 +21,7 @@ const moduleUrl = (path, id) => `${baseUrl}/typo3/module/${path}${id === undefin
 const margin = 12;
 
 // The uids of the records that create-records.php created
-const { startPage, newSite, camino, packingList, footerNavigation } = JSON.parse(readFileSync('../../var/screenshot-records.json', 'utf8'));
+const { startPage, newSite, camino, packingList, footerNavigation, faqs, whatIsTheCamino } = JSON.parse(readFileSync('../../var/screenshot-records.json', 'utf8'));
 
 // The Content > Layout module
 const layoutUrl = (id) => moduleUrl('web/layout', id);
@@ -118,7 +118,8 @@ const menuItem = (label) => `${contextMenu} >> .context-menu-item[aria-label="${
 
 // A number in an orange circle at the lower right of an element, for a
 // screenshot whose text explains the numbered parts. 'before' puts it left
-// of the element, centered on its height, and 'below' centered below it.
+// of the element, centered on its height, 'after' right of it, and 'below'
+// centered below it.
 // For an area of the backend, 'top' puts it centered inside its upper edge,
 // 'topRight' inside its upper right corner, and 'center' in its middle,
 // wherever the area has room.
@@ -126,6 +127,7 @@ const badge = (locator, number, side = 'right') => locator.evaluate((element, [t
   const box = element.getBoundingClientRect();
   const positions = {
     before: { left: box.left - 32, top: box.top + box.height / 2 - 13 },
+    after: { left: box.right + 8, top: box.top + box.height / 2 - 13 },
     below: { left: box.left + box.width / 2 - 13, top: box.bottom + 2 },
     top: { left: box.left + box.width / 2 - 13, top: box.top + 10 },
     topRight: { left: box.right - 40, top: box.top + 10 },
@@ -161,6 +163,11 @@ const settingsCategory = (key) => `.settings-category-list[data-key="${key}"]`;
 const openDropdown = '.module-docheader .dropdown-menu >> visible=true';
 // The TypoScript module
 const typoScriptUrl = (id) => moduleUrl('web/ts', id);
+
+// A content element in the Content > Layout module
+const contentElement = (uid) => `.t3js-page-ce[data-uid="${uid}"]`;
+// The form of a record
+const editUrl = (table, uid) => `${baseUrl}/typo3/record/edit?edit[${table}][${uid}]=edit`;
 
 // The Dashboard module
 const dashboardUrl = moduleUrl('dashboard');
@@ -230,6 +237,98 @@ const newSiteConfiguration = async (frame) => {
 };
 
 const screenshots = {
+  // The root page of the Camino demo in the Content > Layout module: the
+  // module (1), the page in the page tree (2), the button "View webpage"
+  // (3), and a content element, which opens its form with a click (4). Its
+  // buttons are beyond the right edge: the columns of the Camino layout are
+  // wider than the module.
+  'Quickstart/ContentModule': {
+    url: layoutUrl(camino),
+    pageTree: true,
+    menu: 'Content',
+    prepare: async (frame) => {
+      await selectPage(frame, camino);
+      const page = frame.page();
+      await badge(page.locator('.modulemenu-action[data-modulemenu-identifier="web_layout"]').first(), 1);
+      await badge(page.locator(`${treeNode(camino)} .node-name`).first(), 2);
+      await badge(frame.getByRole('button', { name: 'View webpage' }).or(frame.getByRole('link', { name: 'View webpage' })).first(), 3);
+      await badge(frame.locator(contentElement(whatIsTheCamino)).getByText('What Is the Camino de Compostela?', { exact: true }).first(), 4, 'after');
+    },
+    window: true,
+    until: contentElement(whatIsTheCamino),
+    untilSpace: 24,
+  },
+  // The same page as above, without numbers, for the installation chapter
+  'Installation/NewSiteBackend': {
+    url: layoutUrl(camino),
+    pageTree: true,
+    menu: 'Content',
+    prepare: async (frame) => {
+      await selectPage(frame, camino);
+    },
+    window: true,
+    clip: { width: 1280, height: 900 },
+  },
+  // The root page of the Camino demo in the frontend, down to its hero
+  // with the headline, which is no h1
+  'Installation/NewSite': {
+    loggedOut: true,
+    url: `${baseUrl}/camino/`,
+    prepare: async () => {},
+    until: '.hero',
+  },
+  // The form of a text element: the header (1), its rank (2), the toolbar
+  // of the rich text editor (3), and the button "Save" (4)
+  'Quickstart/ContentEditing': {
+    url: editUrl('tt_content', whatIsTheCamino),
+    menu: 'Content',
+    prepare: async (frame) => {
+      await frame.locator('.ck-toolbar').first().waitFor();
+      await frame.page().waitForTimeout(500);
+      await badge(frame.locator(`${field('header')} input[data-formengine-input-name]`).first(), 1);
+      await badge(frame.locator(`${field('header_layout')} select`).first(), 2);
+      await outline(frame.locator('.ck-toolbar').first(), 3);
+      await badge(frame.locator('.ck-toolbar').first(), 3);
+      await badge(frame.getByRole('button', { name: 'Save' }).first(), 4);
+    },
+    from: '.module-docheader',
+    to: '.ck-editor__editable p >> nth=0',
+    // The module ends at the top bar of the backend above
+    margin: 0,
+  },
+  // The context menu of a page that is disabled, with the pointer on
+  // "Enable". The page "FAQs" is disabled for the screenshot only.
+  'Quickstart/PageEnable': {
+    width: 1000,
+    url: layoutUrl(camino),
+    pageTree: true,
+    menu: 'Content',
+    hover: true,
+    prepare: async (frame) => {
+      await selectPage(frame, camino);
+      await expandPage(frame, camino);
+      await openPageMenu(frame, faqs);
+      await frame.page().locator(menuItem('Disable')).first().click();
+      await frame.page().waitForTimeout(2000);
+      await openPageMenu(frame, faqs);
+      await frame.page().locator(menuItem('Enable')).first().hover();
+      await frame.page().waitForTimeout(300);
+    },
+    // The open context menu takes the clicks, so the backend is loaded
+    // again before the page is enabled again
+    cleanup: async (page) => {
+      await page.reload();
+      await page.waitForLoadState('networkidle');
+      const frame = page.frame({ name: 'list_frame' });
+      await expandPage(frame, camino);
+      await openPageMenu(frame, faqs);
+      await page.locator(menuItem('Enable')).first().click();
+      await page.waitForTimeout(2000);
+    },
+    window: true,
+    untilOutside: contextMenu,
+    untilRight: true,
+  },
   // The page tree of the Camino demo, with its pages and the footer
   // navigation expanded
   'Concepts/Backend/PageTree/PageTree': {
@@ -970,6 +1069,11 @@ const failed = [];
 for (const name of names) {
   try {
     await take(name);
+    // Undoes what the screenshot changed for itself only, such as a page
+    // that it disabled
+    if (screenshots[name].cleanup) {
+      await screenshots[name].cleanup(page);
+    }
     // A screenshot without a login uses a window of its own
     if (!screenshots[name].loggedOut) {
       await collapseExpandedPages();

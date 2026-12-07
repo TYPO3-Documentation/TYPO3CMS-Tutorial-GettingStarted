@@ -11,8 +11,9 @@ ddev start
 ddev composer create-project "typo3/cms-base-distribution:^14"
 # Recommended: Require the default theme
 ddev composer req typo3/theme-camino
-# Run TYPO3 CLI setup (database credentials are pre-filled)
-ddev typo3 setup --server-type=other  --create-site <siteurl>
+# Run TYPO3 CLI setup (database credentials are pre-filled). It imports the
+# demo site of the theme.
+ddev typo3 setup --server-type=other
 
 # Open the Backend login in a browser
 ddev launch /typo3/
