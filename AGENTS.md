@@ -33,7 +33,10 @@ To add a screenshot:
 1.  Prefer what the Camino demo site already has. If a screenshot needs
     more, such as a root page without a site configuration, add it to
     `Build/Screenshots/create-records.php`, and export the uids that a
-    screenshot needs in the list at the end.
+    screenshot needs in the list at the end. An extension that a
+    screenshot needs, such as a site package with an invalid set, goes
+    into `Build/Screenshots/Packages/`, and `composer.json` requires it
+    from there. Run `make install` after adding one.
 2.  Add an entry to `Build/Screenshots/screenshots.mjs`: the `url`, and
     either `from`/`to` for a part of a module, `window: true` for the
     whole backend, or `modal: true` for a dialog. A module screenshot

@@ -1,0 +1,5 @@
+name: my-vendor/my-sitepackage
+label: My site package
+dependencies:
+  # The set of an extension that is not installed, as after uninstalling it
+  - my-vendor/my-extension
