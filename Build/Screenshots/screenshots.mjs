@@ -224,6 +224,47 @@ const breakSiteConfiguration = () => {
   rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
 };
 
+// A site configuration of the start page that uses the set of the site
+// package in Build/Screenshots/Packages/my_sitepackage, which depends on a
+// set that no installed extension provides
+const siteWithInvalidSet = () => {
+  mkdirSync('../../config/sites/example_site', { recursive: true });
+  writeFileSync('../../config/sites/example_site/config.yaml', [
+    `rootPageId: ${startPage}`,
+    "base: 'https://example-site.ddev.site/'",
+    'dependencies:',
+    '  - my-vendor/my-sitepackage',
+    'languages:',
+    '  -',
+    '    title: English',
+    '    enabled: true',
+    '    languageId: 0',
+    '    base: /',
+    '    locale: en_US.UTF-8',
+    '',
+  ].join('\n'));
+  rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
+};
+
+// Deletes the root pages and the site configurations, as in an
+// installation without pages. The pages are deleted in the page tree, as
+// an editor would do it, so the instance is of no use for the screenshots
+// after this one.
+const removeRootPages = async (page) => {
+  rmSync('../../config/sites', { recursive: true, force: true });
+  rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
+  await page.goto(layoutUrl(0));
+  await page.waitForLoadState('networkidle');
+  for (const uid of [camino, startPage, newSite]) {
+    await openPageMenu(page.frame({ name: 'list_frame' }), uid);
+    await page.locator(menuItem('Delete')).first().click();
+    const dialog = page.locator('typo3-backend-modal dialog[open]');
+    await dialog.getByRole('button', { name: /delete/i }).last().click();
+    await dialog.waitFor({ state: 'detached' });
+    await page.locator(treeNode(uid)).waitFor({ state: 'detached' });
+  }
+};
+
 // Creates a site configuration for the start page, up to the filled form
 const newSiteConfiguration = async (frame) => {
   await frame.locator(pageWithoutSite(startPage)).getByText(/Add new site configuration/).first().click();
@@ -699,6 +740,37 @@ const screenshots = {
     window: true,
     until: '.form-section:has([name$="[dependencies]"])',
   },
+  // The same form on the tab "Languages", with the list of presets and the
+  // language that TYPO3 adds to a new site. The language is collapsed: its
+  // fields and the flags take the height of a page.
+  'FirstProject/SiteManagement/NewSitePageLanguage': {
+    width: 1000,
+    url: sitesUrl,
+    prepare: async (frame) => {
+      await newSiteConfiguration(frame);
+      await frame.getByRole('tab', { name: 'Languages', exact: true }).click();
+      await frame.locator('.panel-button[aria-expanded="true"]').first().click();
+      await frame.locator('.panel-button[aria-expanded="false"]').first().waitFor();
+      // The pointer and the focus would underline the language
+      await frame.page().mouse.move(0, 0);
+      await frame.page().evaluate(() => document.activeElement?.blur());
+      await frame.page().waitForTimeout(500);
+    },
+    window: true,
+    until: '.form-section:has([name$="[languages]"])',
+  },
+  // The set of the site package in the list of invalid sets, with the set
+  // that it depends on and that is missing
+  'FirstProject/SiteManagement/InvalidSiteSet': {
+    width: 1000,
+    url: sitesUrl,
+    window: true,
+    prepare: async (frame) => {
+      await hideSection(/^Sites$/)(frame);
+      await hideSection('Pages without a site configuration')(frame);
+    },
+    until: '.callout:has-text("Invalid site set configurations")',
+  },
   // The context menu of the root level of the page tree, with "New subpage"
   'FirstProject/CreateRootPage/CreateNewPage': {
     width: 1000,
@@ -776,7 +848,27 @@ const screenshots = {
     window: true,
     untilOutside: contextMenu,
   },
-  // Last, as it breaks the site configuration of the start page.
+  // The next three come last, as they give the start page a site
+  // configuration, which the screenshots above show without one.
+  // A site that uses the set of the site package, which is invalid
+  'FirstProject/SiteManagement/InvalidDependency': {
+    width: 1000,
+    before: siteWithInvalidSet,
+    url: sitesUrl,
+    window: true,
+    prepare: async (frame) => {
+      // Only the site of the start page, which this step is about
+      await frame.locator(siteCard('camino')).evaluate((card) => card.remove());
+    },
+    until: siteCard('example_site'),
+    // The site would add its error to the counter of the System
+    // Information in the top bar, once the backend is loaded again
+    cleanup: async () => {
+      rmSync('../../config/sites/example_site', { recursive: true, force: true });
+      rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
+    },
+  },
+  // Breaks the site configuration of the start page.
   // A site configuration with a syntax error, which the module lists with
   // the error instead of failing
   'FirstProject/SiteManagement/FailingSiteConfiguration': {
@@ -798,6 +890,15 @@ const screenshots = {
       });
     },
     until: '.callout:has-text("Failing site configurations")',
+  },
+  // The module without any root page, as in an installation without pages.
+  // The very last screenshot, as it deletes the root pages.
+  'FirstProject/SiteManagement/NoPagesFound': {
+    width: 1000,
+    before: removeRootPages,
+    url: sitesUrl,
+    window: true,
+    until: '.callout:has-text("No root pages available")',
   },
 };
 
@@ -940,8 +1041,10 @@ const take = async (name) => {
     width: screenshot.width ?? 1280,
     height: screenshot.height ?? viewportHeight,
   });
+  // Before the module opens, such as to change a file or records that the
+  // module shows
   if (screenshot.before) {
-    await screenshot.before();
+    await screenshot.before(page);
   }
   await page.goto(screenshot.url);
   await page.waitForLoadState('networkidle');
