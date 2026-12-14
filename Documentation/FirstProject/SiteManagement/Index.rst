@@ -146,25 +146,38 @@ Site management: Trouble shooting
         The site sets are cached. If you change the site set configuration and
         see no difference, `clear the caches <https://docs.typo3.org/permalink/t3start:how-to-clear-cache>`_.
 
-    ..  accordion-item:: On saving TYPO3 keeps creating empty language configurations
+    ..  accordion-item:: Default language missing
         :name: site-trouble-duplicate-language
         :header-level: 2
 
-        On saving the site settings TYPO3 keeps creating empty language
-        configurations.
+        ..  versionchanged:: 15.0
+            The module :guilabel:`Sites > Setup` marks a site without a
+            language with ID 0 and refuses to save its configuration.
+            Earlier versions created an empty language configuration on
+            saving.
 
-        This can happen if you deleted the language configuration with uid 0.
-        If you only need to use one language this one language has to have the
-        uid 0.
+        TYPO3 requires a language with ID 0 as the default language of every
+        site. The module :guilabel:`Sites > Setup` shows the error "Default
+        language missing" at a site without it. Saving the configuration of
+        such a site fails with the message "Site configuration not saved".
 
-        Edit the auto created language to fit your language needs.
+        ..  figure:: /Images/GeneratedScreenshots/FirstProject/SiteManagement/DefaultLanguageMissing.png
+            :alt: Card of a site in the module "Sites > Setup" with the error
+                message "Default language missing"
+            :zoom: gallery
 
-        ..  figure:: /FirstProject/SiteManagement/EmptyLanguage.png
-            :alt: An empty language configuration in the site settings prevents saving
+            The module :guilabel:`Sites > Setup` marks a site without a
+            language with ID 0
 
-            Invalid site sets are listed in the "Site Configuration" module with reasons why they are invalid.
+        This can happen when you delete the language with ID 0, or change
+        its ID in the site configuration file. If the site has only one
+        language, this language needs the ID 0.
 
-        Sometimes it is easier to edit the site configuration file:
+        Edit the site in the module. The form adds a language with ID 0 at
+        the top of the tab :guilabel:`Languages`. Adjust it to your language
+        and save.
+
+        You can also edit the site configuration file:
 
         ..  code-block:: diff
 
@@ -184,7 +197,7 @@ Site management: Trouble shooting
              rootPageId: 1
              websiteTitle: ''
 
-        Change the language id of the only language from 1 to 0.
+        Change the language ID of the only language from 1 to 0.
 
     ..  accordion-item:: Malformed inline YAML string at line 17
         :name: site-trouble-yaml

@@ -224,22 +224,20 @@ const breakSiteConfiguration = () => {
   rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
 };
 
-// A site configuration of the start page that uses the set of the site
-// package in Build/Screenshots/Packages/my_sitepackage, which depends on a
-// set that no installed extension provides. The language has the flag
-// that matches its locale.
-const siteWithInvalidSet = () => {
+// Writes a site configuration of the start page with one language, English,
+// with the flag that matches its locale. It removes the cache of the site
+// configurations, so TYPO3 reads the file.
+const writeExampleSite = ({ dependencies = [], languageId = 0 }) => {
   mkdirSync('../../config/sites/example_site', { recursive: true });
   writeFileSync('../../config/sites/example_site/config.yaml', [
     `rootPageId: ${startPage}`,
     "base: 'https://example-site.ddev.site/'",
-    'dependencies:',
-    '  - my-vendor/my-sitepackage',
+    ...(dependencies.length ? ['dependencies:', ...dependencies.map((set) => `  - ${set}`)] : []),
     'languages:',
     '  -',
     '    title: English',
     '    enabled: true',
-    '    languageId: 0',
+    `    languageId: ${languageId}`,
     '    base: /',
     '    locale: en_US.UTF-8',
     '    flag: us',
@@ -247,6 +245,23 @@ const siteWithInvalidSet = () => {
   ].join('\n'));
   rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
 };
+
+// Removes the site configuration of the start page again. Its error would
+// add to the counter of the System Information in the top bar, once the
+// backend is loaded again.
+const removeExampleSite = () => {
+  rmSync('../../config/sites/example_site', { recursive: true, force: true });
+  rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
+};
+
+// A site configuration of the start page that uses the set of the site
+// package in Build/Screenshots/Packages/my_sitepackage, which depends on a
+// set that no installed extension provides
+const siteWithInvalidSet = () => writeExampleSite({ dependencies: ['my-vendor/my-sitepackage'] });
+
+// A site configuration of the start page whose only language has the ID 1,
+// as after the language with ID 0 was deleted
+const siteWithoutDefaultLanguage = () => writeExampleSite({ languageId: 1 });
 
 // Deletes the root pages and the site configurations, as in an
 // installation without pages. The pages are deleted in the page tree, as
@@ -850,7 +865,7 @@ const screenshots = {
     window: true,
     untilOutside: contextMenu,
   },
-  // The next three come last, as they give the start page a site
+  // The next four come last, as they give the start page a site
   // configuration, which the screenshots above show without one.
   // A site that uses the set of the site package, which is invalid
   'FirstProject/SiteManagement/InvalidDependency': {
@@ -863,12 +878,27 @@ const screenshots = {
       await frame.locator(siteCard('camino')).evaluate((card) => card.remove());
     },
     until: siteCard('example_site'),
-    // The site would add its error to the counter of the System
-    // Information in the top bar, once the backend is loaded again
-    cleanup: async () => {
-      rmSync('../../config/sites/example_site', { recursive: true, force: true });
-      rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
+    cleanup: removeExampleSite,
+  },
+  // The card of a site without a language with ID 0, which the module marks
+  // as missing its default language
+  'FirstProject/SiteManagement/DefaultLanguageMissing': {
+    width: 1000,
+    before: siteWithoutDefaultLanguage,
+    url: sitesUrl,
+    prepare: async (frame) => {
+      // The card ends with the error: the rows and buttons below it do not
+      // belong to the example
+      await frame.locator(siteCard('example_site')).evaluate((card) => {
+        const row = card.querySelector('.list-group-item:has(.alert)');
+        for (let next = row.nextElementSibling; next; next = row.nextElementSibling) {
+          next.remove();
+        }
+        card.querySelector('.card-footer')?.remove();
+      });
     },
+    from: siteCard('example_site'),
+    cleanup: removeExampleSite,
   },
   // Breaks the site configuration of the start page.
   // A site configuration with a syntax error, which the module lists with
