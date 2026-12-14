@@ -1,0 +1,14 @@
+{
+    "name": "my-vendor/my-sitepackage",
+    "type": "typo3-cms-extension",
+    "description": "A site package for the screenshots of the site management troubleshooting. Its set depends on a set that no installed extension provides, so TYPO3 lists it as invalid.",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "typo3/cms-core": "*"
+    },
+    "extra": {
+        "typo3/cms": {
+            "extension-key": "my_sitepackage"
+        }
+    }
+}
