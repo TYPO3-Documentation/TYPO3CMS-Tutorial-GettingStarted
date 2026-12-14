@@ -226,7 +226,8 @@ const breakSiteConfiguration = () => {
 
 // A site configuration of the start page that uses the set of the site
 // package in Build/Screenshots/Packages/my_sitepackage, which depends on a
-// set that no installed extension provides
+// set that no installed extension provides. The language has the flag
+// that matches its locale.
 const siteWithInvalidSet = () => {
   mkdirSync('../../config/sites/example_site', { recursive: true });
   writeFileSync('../../config/sites/example_site/config.yaml', [
@@ -241,6 +242,7 @@ const siteWithInvalidSet = () => {
     '    languageId: 0',
     '    base: /',
     '    locale: en_US.UTF-8',
+    '    flag: us',
     '',
   ].join('\n'));
   rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
