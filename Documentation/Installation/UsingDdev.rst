@@ -45,7 +45,7 @@ Install DDEV
 Once Docker is running, install DDEV by following the official installation
 instructions:
 
-`Installing DDEV <https://ddev.readthedocs.io/en/stable/users/install/ddev-installation/>`_
+`Installing DDEV <https://docs.ddev.com/en/stable/users/install/ddev-installation/>`_
 
 This page covers installation for macOS, Linux, Windows, and WSL, and is kept
 up-to-date.
@@ -81,7 +81,7 @@ It is recommended to keep DDEV up to date.
 
 For instructions on how to update DDEV on your operating system, see the official
 `DDEV Upgrade Guide
-<https://ddev.readthedocs.io/en/stable/users/install/ddev-upgrade/>`_.
+<https://docs.ddev.com/en/stable/users/install/ddev-upgrade/>`_.
 
 After updating, verify the installed version:
 
@@ -110,7 +110,7 @@ Other popular database clients include TablePlus, Sequel Ace, and DBeaver.
 
 For more details, see the DDEV documentation on
 `Database GUIs
-<https://ddev.readthedocs.io/en/stable/users/usage/database-management/#database-guis/>`__.
+<https://docs.ddev.com/en/stable/users/usage/database-management/#database-guis>`__.
 
 ..  _ddev-sending-email:
 
@@ -159,7 +159,7 @@ DDEV documentation
 ===================
 
 You can find detailed documentation at
-`DDEV Documentation <https://ddev.readthedocs.io/>`_.
+`DDEV Documentation <https://docs.ddev.com/en/stable/>`_.
 There is also a `TYPO3 Quick Start
-<https://ddev.readthedocs.io/en/stable/users/quickstart/#typo3/>`_ that
+<https://docs.ddev.com/en/stable/users/quickstart/#typo3>`_ that
 parallels this guide.

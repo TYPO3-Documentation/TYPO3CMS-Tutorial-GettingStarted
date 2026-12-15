@@ -25,8 +25,7 @@ To perform an interactive guided setup, run:
     # Run TYPO3 CLI setup (database credentials are pre-filled)
     ddev typo3 setup --server-type=other --driver=mysqli --host=db --port=3306 --dbname=db --username=db --password=db
 
-When prompted, provide the following answers to match the default DDEV
-configuration:
+The setup asks for the administrator and the name of the project:
 
 ..  code-block:: text
 
@@ -34,8 +33,16 @@ configuration:
     Admin user and installer password ?
     Admin user email ? j.doe@example.org
     Give your project a name [default: New TYPO3 Project] ? My Project
-    Create a basic site? Please enter a URL [default: no] https://my-project.ddev.site
     ✓ Congratulations - TYPO3 Setup is done.
+
+If you required the
+`default theme <https://docs.typo3.org/permalink/t3start:installation-typo3-default-theme>`_,
+the setup imports its demo site, including the site configuration. Without
+the theme, the setup asks for the URL of a basic site instead:
+
+..  code-block:: text
+
+    Create a basic site? Please enter a URL [default: no] https://my-project.ddev.site
 
 ..  _install-access-typo3-via-a-web-browser:
 
@@ -69,26 +76,20 @@ Log in using the credentials you just created during the setup process.
 Set the application context for local development
 ==================================================
 
-After completing the setup, TYPO3 will run in the "Production" application
-context by default.
+The `ddev config` command of the installation has already set the
+application context `Development/DDEV`, which shows detailed error messages
+and enables debugging features.
 
-For local development, it is recommended to switch to the "Development/DDEV"
-context for better error reporting, debugging features, and developer-friendly
-features.
-
-Edit your :file:`.ddev/config.yaml` and add:
-
-..  code-block:: yaml
-    :caption: .ddev/config.yaml
-
-    web_environment:
-      - TYPO3_CONTEXT=Development/DDEV
-
-Restart DDEV to apply the changes:
+Without it, TYPO3 runs in the application context `Production`. If you
+created the DDEV project without the option `--web-environment-add`, set the
+context and restart DDEV:
 
 ..  code-block:: bash
 
+    ddev config --web-environment-add="TYPO3_CONTEXT=Development/DDEV"
     ddev restart
+
+See also `Application context <https://docs.typo3.org/permalink/t3start:application-context>`_.
 
 ..  _typo3-setup-next:
 
