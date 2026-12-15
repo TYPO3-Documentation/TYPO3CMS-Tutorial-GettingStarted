@@ -3,7 +3,7 @@
 defined('TYPO3') or die();
 $customChanges = [
   'BE' => [
-    'installToolPassword' => 'some encrypted string',
+    'installToolPassword' => '<hash of the install tool password>',
   ],
   'DB' => [
     'Connections' => [

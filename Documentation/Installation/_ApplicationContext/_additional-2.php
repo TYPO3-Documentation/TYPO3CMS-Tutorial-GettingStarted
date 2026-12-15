@@ -11,7 +11,7 @@ $customChanges = [
   ],
   'SYS' => [
     'trustedHostsPattern' => 'SERVER_NAME', // keep this if it is working on your server
-    'devIPmask' => '127.0.0.1,::1', // localhost oly
+    'devIPmask' => '127.0.0.1,::1', // localhost only
     'displayErrors' => 0, // Turn off error reporting
   ],
 ];

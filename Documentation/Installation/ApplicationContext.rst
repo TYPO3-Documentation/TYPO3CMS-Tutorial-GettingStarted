@@ -49,19 +49,15 @@ don't have to do anything on the production server.
 
 ..  todo: Link to application context in TYPO3 explained, once that chapter is written
 
-In DDEV you should set the application context to `Development/Local` to enable
-debugging and different site configurations for DDEV and your live server.
-
-Create a file called :file:`docker-compose.context.yaml` in your :path:`.ddev`
-path with the following content:
-
-..  literalinclude:: _ApplicationContext/_docker-compose.context.yaml
-    :caption: [project root]/.ddev/docker-compose.context.yaml
-
-Restart DDEV using
+In DDEV, set the application context to `Development/DDEV` to enable
+debugging and to use different site configurations for DDEV and your live
+server. The `ddev config` command in
+`Installing TYPO3 with DDEV <https://docs.typo3.org/permalink/t3start:installation-ddev-tutorial>`_
+already sets it. In an existing DDEV project, set it with:
 
 ..  code-block:: bash
 
+    ddev config --web-environment-add="TYPO3_CONTEXT=Development/DDEV"
     ddev restart
 
 ..  _development-settings:
@@ -75,7 +71,7 @@ server settings needed only during development, including:
 
 *   A connection to the local database in DDEV
 *   Configuration of Mailpit to enable debugging of emails
-*   Image magic configuration so that images can be scaled and edited
+*   ImageMagick configuration so that images can be scaled and edited
 *   Enabling enhanced error reporting
 
 You should not :ref:`deploy <deployment>` this file to your production server
@@ -126,10 +122,10 @@ Further settings important for security can be made directly in the
 ..  literalinclude:: _ApplicationContext/_additional-2.php
     :caption: config/system/additional.php
 
-Please refer to the security guide in getting started to check which settings
-are currently recommended for a secure production environment:
-
-:ref:`Global TYPO3 configuration options <t3coreapi:security-global-typo3-options>`
+The chapter
+`Global TYPO3 configuration options <https://docs.typo3.org/permalink/t3coreapi:security-global-typo3-options>`_
+in TYPO3 Explained lists the settings that are currently recommended for a
+secure production environment.
 
 Suggested configurations might change in future security bulletins.
 
