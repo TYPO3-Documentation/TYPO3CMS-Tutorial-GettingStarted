@@ -95,21 +95,23 @@ Restart DDEV to apply the changes:
 Next steps: Create a basic website
 ===================================
 
-If you installed the `Default theme <https://docs.typo3.org/permalink/t3start:installation-typo3-default-theme>`_
-and chose to create a basic site during installation, open the frontend and
-have a look at the basic website in a browser of your choice:
+If you installed the `Default theme <https://docs.typo3.org/permalink/t3start:installation-typo3-default-theme>`_,
+the setup has created the demo site of the theme. Open the frontend and have
+a look at the website in a browser of your choice:
 
 ..  code-block:: bash
 
     ddev launch
 
-You should see a default website like the following:
+You should see a website like the following:
 
-..  figure:: /Images/ManualScreenshots/Theme/NewSite.png
-    :alt: Frontend screenshot of a website using the default theme "Camino" with text "Welcome to your default website"
+..  figure:: /Images/GeneratedScreenshots/Installation/NewSite.png
+    :alt: Root page "Camino" of the demo site in the frontend, with the main
+        menu "Camino Route Comparison", "Packing List", and "FAQs", and the
+        headline "Walk the Camino de Compostela"
     :zoom: lightbox
 
-    Frontend of an empty website using the default theme "Camino"
+    Frontend of the demo site of the default theme "Camino"
 
 Access the TYPO3 backend:
 
@@ -121,8 +123,10 @@ Log in using the credentials you just created during the setup process. Navigate
 to the :guilabel:`Content > Layout` module. You should see something like the
 following:
 
-..  figure:: /Images/ManualScreenshots/Theme/NewSiteBackend.png
-    :alt: Backend screenshot of a freshly installed TYPO3 installation, demonstrating the Camino theme with its content areas in the "Content > Layout" module
+..  figure:: /Images/GeneratedScreenshots/Installation/NewSiteBackend.png
+    :alt: Module "Content > Layout" with the page "Camino" of the demo site,
+        and its content areas "Hero area" and "Content area" with their
+        content elements
     :zoom: lightbox
 
     Backend of the same website, viewed in the :guilabel:`Content > Layout` module

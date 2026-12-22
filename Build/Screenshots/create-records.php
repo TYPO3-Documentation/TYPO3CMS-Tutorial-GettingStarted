@@ -86,12 +86,18 @@ $uids['camino'] = GeneralUtility::makeInstance(SiteFinder::class)
     ->getSiteByIdentifier('camino')->getRootPageId();
 
 // Pages of the demo site, by their title below its root page
-foreach (['packingList' => 'Packing List', 'footerNavigation' => 'Footer navigation'] as $key => $title) {
+foreach (['packingList' => 'Packing List', 'footerNavigation' => 'Footer navigation', 'faqs' => 'FAQs'] as $key => $title) {
     $uids[$key] = (int)GeneralUtility::makeInstance(ConnectionPool::class)
         ->getConnectionForTable('pages')
         ->select(['uid'], 'pages', ['pid' => $uids['camino'], 'title' => $title, 'sys_language_uid' => 0])
         ->fetchOne();
 }
+
+// A text element of the root page of the demo site, by its header
+$uids['whatIsTheCamino'] = (int)GeneralUtility::makeInstance(ConnectionPool::class)
+    ->getConnectionForTable('tt_content')
+    ->select(['uid'], 'tt_content', ['pid' => $uids['camino'], 'header' => 'What Is the Camino de Compostela?', 'sys_language_uid' => 0])
+    ->fetchOne();
 
 // The uids differ between TYPO3 versions, so screenshots.mjs reads them here
 GeneralUtility::mkdir_deep(Environment::getVarPath());
