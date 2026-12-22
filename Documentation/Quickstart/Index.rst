@@ -87,7 +87,7 @@ If you see an error message instead, see
 Adding content to your website
 ==============================
 
-If you installed the default theme Camino, as in the DDEV commands above, the
+If you installed the default theme Camino, as in the commands above, the
 setup has created the demo site of the theme, with the root page "Camino" and
 a few pages below it.
 
