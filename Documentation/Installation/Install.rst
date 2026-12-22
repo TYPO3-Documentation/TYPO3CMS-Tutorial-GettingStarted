@@ -85,8 +85,9 @@ Create an empty directory for your TYPO3 project and change into it:
 Create a New DDEV Project
 --------------------------
 
-Initialize a new DDEV project. The ``ddev config`` command will prompt you for details of your setup.
-TYPO3 is included in the list of preconfigured project types.
+Initialize a new DDEV project. TYPO3 is included in the list of preconfigured
+project types. The options of the `ddev config` command contain all details
+of the setup, so DDEV does not ask for them.
 
 ..  code-block:: bash
 
@@ -102,6 +103,12 @@ Docroot Location
 
 Project Type
     Always set the project type to `typo3`.
+
+Application context
+    The environment variable `TYPO3_CONTEXT` sets the
+    `application context <https://docs.typo3.org/permalink/t3start:application-context>`_
+    `Development/DDEV`. TYPO3 then shows detailed error messages, which you
+    want during development.
 
 ..  _installation-ddev-start:
 
@@ -126,9 +133,6 @@ Install TYPO3 using Composer:
 ..  code-block:: bash
 
     ddev composer create-project "typo3/cms-base-distribution:^14"
-
-    # Recommended: Require the default theme
-    ddev composer req typo3/theme-camino
 
 You now have a **Composer-based TYPO3 installation**.
 
