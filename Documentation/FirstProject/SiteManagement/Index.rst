@@ -69,9 +69,12 @@ have one. You can learn how to create a site package in the
 Since our set already depends on the set of `fluid_styled_content`, it is
 not necessary to choose that set here.
 
-..  figure:: NewSitePageLanguage.png
+..  figure:: /Images/GeneratedScreenshots/FirstProject/SiteManagement/NewSitePageLanguage.png
     :zoom: gallery
-    :alt: Screenshot of the tab "Languages" of a newly created site configuration
+    :alt: Screenshot of the tab "Languages" of a new site configuration, with
+        the buttons "Create new language", "Choose a preset...", and "Use
+        Language from existing site...", and the language "English [0]
+        (en_US.UTF-8)" with the entry point "/"
 
     Create a language for your site by selecting it from the list of presets
 
@@ -106,10 +109,16 @@ Site management: Trouble shooting
         If the site package is installed but the site package set is still not
         available the set or one of its dependencies might be corrupted.
 
-        ..  figure:: /FirstProject/SiteManagement/InvalidSiteSet.png
-            :alt: Screenshot of the "Site Configuration" module with an invalid site set displayed
+        ..  figure:: /Images/GeneratedScreenshots/FirstProject/SiteManagement/InvalidSiteSet.png
+            :zoom: gallery
+            :alt: Screenshot of the module "Sites > Setup" with the box
+                "Invalid site set configurations": the set
+                "my-vendor/my-sitepackage" with the error "Site set
+                'my-vendor/my-sitepackage' is disabled: Missing dependency
+                'my-vendor/my-extension'"
 
-            Invalid site sets are listed in the "Site Configuration" module with reasons why they are invalid.
+            The module :guilabel:`Sites > Setup` lists invalid site sets with
+            the reason why they are invalid
 
         The site sets are cached. If you change the site set configuration and
         see no difference, `clear the caches <https://docs.typo3.org/permalink/t3start:how-to-clear-cache>`_.
@@ -119,11 +128,16 @@ Site management: Trouble shooting
         :header-level: 2
 
         If a set or one of its dependencies becomes corrupted after it has
-        already been added to a site configuration, an error box appears in
-        the table of configurations.
+        already been added to a site configuration, the module
+        :guilabel:`Sites > Setup` shows an error box at the site.
 
-        ..  figure:: /FirstProject/SiteManagement/InvalidDependency.png
-            :alt: Screenshot of the site configuration module with a site set that displays the error message "This site depends on invalid site sets".
+        ..  figure:: /Images/GeneratedScreenshots/FirstProject/SiteManagement/InvalidDependency.png
+            :zoom: gallery
+            :alt: Screenshot of the module "Sites > Setup" with the site "Start
+                page". Below "Dependencies to site sets", it shows the error
+                "This site depends on invalid site sets" with the reason "Site
+                set 'my-vendor/my-sitepackage' is disabled: Missing dependency
+                'my-vendor/my-extension'".
 
         This can happen for example when you uninstall an extension on which
         your site package depends. In this case install the extension again or
@@ -196,17 +210,24 @@ Site management: Trouble shooting
         delete the affected site configuration by editing the file, for
         example :file:`config/sites/my-site/config.yaml`.
 
-    ..  accordion-item:: No pages found
+    ..  accordion-item:: No root pages available
         :name: site-trouble-no-pages
         :header-level: 2
 
         If you see the following you cannot add any site configuration until
         you fix the problem in the page tree:
 
-        ..  figure:: /FirstProject/SiteManagement/NoPagesFound.png
-            :alt: No pages found! Please add at least one page through the Layout module.
+        ..  figure:: /Images/GeneratedScreenshots/FirstProject/SiteManagement/NoPagesFound.png
+            :zoom: gallery
+            :alt: Screenshot of the module "Sites > Setup" with the box "No
+                root pages available": "Please create at least one root page
+                in the Layout module. A root page must be a content page at
+                the top level (not a folder or separator) or have the "Root
+                Page" flag enabled (Page Properties → Behavior tab).", and
+                the button "Open the documentation"
 
-            Malformed YAML can only be corrected by editing the config file.
+            The module :guilabel:`Sites > Setup` in an installation without
+            root pages
 
         If you have not created any pages yet,
         `create a root page <https://docs.typo3.org/permalink/t3start:create-root-page>`_
@@ -217,7 +238,10 @@ Site management: Trouble shooting
         that should be the startpage of your site. A root page is displayed with
         a globe icon in the page tree.
 
-        ..  figure:: /FirstProject/SiteManagement/MarkPageAsRootpage.png
-            :alt: Option "Use as Root Page" in the page properties.
+        ..  figure:: /Images/GeneratedScreenshots/FirstProject/CreateRootPage/SetRootPage.png
+            :zoom: gallery
+            :alt: Form "Create new Standard Page" on the tab "Behavior"
+                (marked), with the checkbox "Use as Root Page" (marked)
+                switched on
 
             At least one root page is required before you can create a site configuration.
