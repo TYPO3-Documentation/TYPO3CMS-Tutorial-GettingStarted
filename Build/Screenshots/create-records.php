@@ -85,6 +85,14 @@ $process(['sys_template' => ['NEW1' => [
 $uids['camino'] = GeneralUtility::makeInstance(SiteFinder::class)
     ->getSiteByIdentifier('camino')->getRootPageId();
 
+// Pages of the demo site, by their title below its root page
+foreach (['packingList' => 'Packing List', 'footerNavigation' => 'Footer navigation'] as $key => $title) {
+    $uids[$key] = (int)GeneralUtility::makeInstance(ConnectionPool::class)
+        ->getConnectionForTable('pages')
+        ->select(['uid'], 'pages', ['pid' => $uids['camino'], 'title' => $title, 'sys_language_uid' => 0])
+        ->fetchOne();
+}
+
 // The uids differ between TYPO3 versions, so screenshots.mjs reads them here
 GeneralUtility::mkdir_deep(Environment::getVarPath());
 file_put_contents(Environment::getVarPath() . '/screenshot-records.json', json_encode($uids, JSON_PRETTY_PRINT) . "\n");
