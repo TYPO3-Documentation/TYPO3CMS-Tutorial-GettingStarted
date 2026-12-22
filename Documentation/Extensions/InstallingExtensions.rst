@@ -97,36 +97,36 @@ Installing local extensions
 Local extensions including sitepackages and custom extensions also need to be
 installed using Composer.
 
-Custom extensions should be placed in a dedicated, local directory: `documentroot/packages`.
+Custom extensions should be placed in a dedicated, local directory:
+:path:`packages` in the project root, next to the :file:`composer.json` of
+the project.
 
-Once this directory exists, update the installations `composer.json` and add this directory
-as a new repository:
+The :composer:`typo3/cms-base-distribution` already contains this directory as
+a repository of type `path`. If your project was not created from it, add the
+repository to the :file:`composer.json` of the project:
 
-
-..  code-block:: bash
+..  code-block:: json
     :caption: /var/www/site/composer.json
 
-      {
-          "repositories": [
-              {
-                  "type": "path",
-                  "url": "./packages/*/"
-              },
-          ],
-      }
+    {
+        "repositories": {
+            "packages": {
+                "type": "path",
+                "url": "./packages/*"
+            }
+        }
+    }
 
-Then run `composer require` to the install the local extension `my-local-extension` with vendor `vendor`:
-
+Then run `composer require` to install the local extension
+`myvendor/my-local-extension`:
 
 ..  code-block:: bash
     :caption: /var/www/site/$
 
-    composer require vendor/my-local-extension:@dev
+    composer require myvendor/my-local-extension:@dev
 
-By executing this command, Composer locates `vendor/my-local-extension` and then symlinks
-it to `typo3conf/ext/my-local-extension` once `composer install` is executed.
-The setup from above defines that the extension is to be placed by composer into the folder `:file:packages/my-local-extension`
-if it has not been already there.
+Composer finds the extension in :path:`packages/my-local-extension` and
+creates a symlink to it in :path:`vendor/myvendor/my-local-extension`.
 
 
 ..  _installing-extensions-additional-information:
@@ -151,7 +151,7 @@ The extension key of an extension can be found in its :file:`composer.json`.
         "..": "...",
         "extra": {
             "typo3/cms": {
-                "extension-key": "my_extension",
+                "extension-key": "my_extension"
             }
         }
     }

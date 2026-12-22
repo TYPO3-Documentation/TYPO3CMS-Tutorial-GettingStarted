@@ -51,7 +51,7 @@ Accessing the Install Tools without TYPO3 Backend access
 ========================================================
 
 On any TYPO3 installation with :composer:`typo3/cms-install` you can access the
-Install Tools by calling the following URL: `https://example.org/typo3/index.php`.
+Install Tools by calling the following URL: `https://example.org/typo3/install`.
 
 To prove that you have writing access to the file system where TYPO3 is installed
 you **have to** create a file in path :file:`var/transient/ENABLE_INSTALL_TOOL`
