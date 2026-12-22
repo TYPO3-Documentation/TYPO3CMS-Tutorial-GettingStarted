@@ -146,7 +146,7 @@ A setting overriding the System Maintainer list could look like this:
 ..  code-block:: php
     :caption: config/system/additional.php
 
-    $GLOBALS['TYPO3_CONF_VARS']['SYS']['systemMaintainers'] => [
+    $GLOBALS['TYPO3_CONF_VARS']['SYS']['systemMaintainers'] = [
         1,
         3,
         42

@@ -41,7 +41,7 @@ You can achieve the same effect by calling
 
 ..  code-block:: bash
 
-    ddev typo3 cache: flush
+    ddev typo3 cache:flush
 
 ..  note::
     Flushing the cache via the "Clear cache" buttons in the
