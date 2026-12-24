@@ -147,9 +147,10 @@ const badge = (locator, number, side = 'right') => locator.evaluate((element, [t
 }, [String(number), side]);
 
 // The card of a site in the Sites > Setup module, and one of its buttons.
-// The subtitle of the card names the site, as code in TYPO3 14 and as text
-// since TYPO3 15.
-const siteCard = (identifier) => `.card:has(.card-subtitle:text-is("${identifier}"))`;
+// The subtitle of the card names the site: as text since TYPO3 15, and as
+// code inside the subtitle in TYPO3 14, which the first selector does not
+// match.
+const siteCard = (identifier) => `.card:has(.card-subtitle:text-is("${identifier}"), .card-subtitle > code:text-is("${identifier}"))`;
 const siteButton = (identifier, title) => `${siteCard(identifier)} [title="${title}"]`;
 // Opens the settings of a site from the Sites > Setup module
 const openSiteSettings = async (frame, identifier) => {
