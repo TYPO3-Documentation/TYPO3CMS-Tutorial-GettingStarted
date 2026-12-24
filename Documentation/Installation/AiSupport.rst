@@ -12,6 +12,10 @@ Let your AI client install TYPO3, and connect it to the
 server, your AI client looks up TYPO3 facts for your version and does not rely
 on the memory of its language model.
 
+To install TYPO3 without an AI client, see
+`Installing TYPO3 with DDEV
+<https://docs.typo3.org/permalink/t3start:install>`_.
+
 ..  warning::
 
     :composer:`typo3/dev-companion` is experimental and has no tagged release
@@ -58,16 +62,23 @@ If you already have a local TYPO3 project, continue with
         with DDEV and Composer.
 
 #.  Read each command before you approve it. This takes a few minutes.
-#.  Run :bash:`ddev launch /typo3`, and log in with the admin password that
-    your AI client shows you.
-#.  Change this password: click your user name at the top right, and select
-    :guilabel:`User Settings`. Your AI client chose the password, so your
-    provider received it.
+#.  Open a second terminal in the same directory, and run
+    :bash:`ddev launch /typo3`. Log in with the user name and the password
+    that your AI client shows you.
+#.  Change the user name and the password. Your AI client chose both, so your
+    provider received them:
+
+    #.  Go to :guilabel:`Administration > Users`, and edit your user.
+    #.  Enter a new :guilabel:`Username` and a new :guilabel:`Password`, and
+        save.
+    #.  TYPO3 asks for your password to verify the change. Enter the password
+        that your AI client chose.
 
     ..  warning::
 
-        TYPO3 also uses this password for the install tool. Run this command
-        in a terminal, not in your AI client, and enter a new password:
+        The install tool still uses the password that your AI client chose.
+        Run this command in a terminal, not in your AI client, and enter a
+        new password:
 
         ..  code-block:: bash
 
@@ -90,10 +101,6 @@ If you already have a local TYPO3 project, continue with
         git add -A
         git commit -m "Install TYPO3"
 
-To do these steps yourself, see
-`Installing TYPO3 with DDEV
-<https://docs.typo3.org/permalink/t3start:install>`_.
-
 ..  _ai-support-connect:
 
 Connect the TYPO3 Dev Companion
@@ -111,7 +118,7 @@ Connect the TYPO3 Dev Companion
     package and stopped before it configured the AI client.
 
 #.  Close your AI client. It reads the new configuration only when it starts.
-#.  Run :bash:`ddev start`.
+#.  If you stopped the DDEV project, run :bash:`ddev start`.
 #.  Start your AI client in the same directory.
 #.  Approve the server `typo3-dev-companion` when your AI client asks you.
 #.  Enter this question:
@@ -250,8 +257,9 @@ Keep customer data, passwords, and API keys away from your AI client. Most AI
 clients send your prompts and the files that they read to a remote language
 model. Read the terms of your provider.
 
-The TYPO3 Dev Companion is for development only. It does not write into your
-TYPO3 installation. Use :bash:`composer install --no-dev` when you
+The TYPO3 Dev Companion is for development only. Its server only answers the
+questions of your AI client. Your AI client makes the changes in your project.
+Use :bash:`composer install --no-dev` when you
 `deploy your project <https://docs.typo3.org/permalink/t3start:deployment>`_.
 
 ..  _ai-support-troubleshooting:
