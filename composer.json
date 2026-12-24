@@ -3,12 +3,19 @@
     "type": "typo3-cms-documentation",
     "description": "The official tutorial to discover the main features and concepts of TYPO3 CMS. It is based on the Introduction Package.",
     "license": "OPL-1.0",
+    "repositories": [
+        {
+            "type": "path",
+            "url": "Build/Screenshots/Packages/*"
+        }
+    ],
     "require": {
       "typo3/cms-core": "^14.3"
     },
     "require-dev": {
         "ergebnis/composer-normalize": "~2.44.0",
         "friendsofphp/php-cs-fixer": "^3.46",
+        "my-vendor/my-sitepackage": "@dev",
         "symfony/yaml": "^7.0",
         "typo3/cms-adminpanel": "^14.3",
         "typo3/cms-backend": "^14.3",
