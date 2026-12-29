@@ -313,6 +313,14 @@ const confirmPassword = async (page) => {
 
 // The file that unlocks the Install Tool outside of the backend
 const enableInstallTool = '../../config/ENABLE_INSTALL_TOOL';
+// The new hash of the Install Tool password in the text of the manual
+const documentedHash = readFileSync('../../Documentation/Concepts/Backend/SystemMaintainerArea/Index.rst', 'utf8')
+  .match(/^\s*\+.*'installToolPassword' => '([^']+)'/m)[1];
+// The module System > Settings in the module menu
+const settingsModule = '.modulemenu-action[data-modulemenu-identifier="system_settings"]';
+// The button that saves the settings of the extension "backend" in the
+// dialog "Extension Configuration"
+const saveBackendConfiguration = '#collapse-backend button:has-text("configuration")';
 // A folder of the folder tree in the Media module, by its identifier, such
 // as "1:/user_upload/"
 const folderNode = (identifier) => `#typo3-filestoragetree-tree .node[data-id="${encodeURIComponent(identifier)}"]`;
@@ -761,6 +769,43 @@ const screenshots = {
     until: openDropdown,
     untilSpace: 16,
   },
+  // The System > Settings module with the button that opens the dialog
+  // "Extension Configuration"
+  'FirstProject/Settings/ExtensionConfiguration': {
+    width: 1000,
+    url: moduleUrl('system/settings'),
+    menu: 'System',
+    prepare: async (frame) => {
+      await outline(frame.page().locator(settingsModule), -3);
+      await outline(frame.getByRole('button', { name: /Configure extensions/ }));
+    },
+    window: true,
+    untilOutside: settingsModule,
+  },
+  // The dialog "Extension Configuration" with the settings of the extension
+  // "backend", a changed footnote, and the button that saves them
+  'FirstProject/Settings/ExtensionConfigurationDetail': {
+    width: 1000,
+    // The dialog is as high as the window allows
+    height: 560,
+    url: moduleUrl('system/settings'),
+    menu: 'System',
+    prepare: async (frame) => {
+      const window = frame.page();
+      await frame.getByRole('button', { name: /Configure extensions/ }).click();
+      await window.locator('#heading-backend').click();
+      await window.locator('#em-backend-loginFootnote').fill('Provided by the TYPO3 Documentation Team');
+      await window.evaluate(() => document.activeElement?.blur());
+      await outline(window.locator(saveBackendConfiguration));
+      // The panel opens with an animation
+      await window.waitForTimeout(1000);
+      // The end of the form: the footnote and the button below it
+      await window.locator('#heading-backend').evaluate((element) => {
+        element.closest('.panel').scrollIntoView({ block: 'end', behavior: 'instant' });
+      });
+    },
+    modal: true,
+  },
   // The screenshots of the backend users come before the ones that cause an
   // error, which the System Information in the top bar would count
   // The Administration > Users module with the button "Create admin"
@@ -817,6 +862,28 @@ const screenshots = {
       await outline(card, 3);
     },
     until: '.card:has-text("Create Administrative User")',
+    cleanup: () => rmSync(enableInstallTool, { force: true }),
+  },
+  // The login of the Install Tool after a wrong password, with the hash that
+  // it calculated. The hash is different every time, so the image shows the
+  // one that the text sets as the new password below it.
+  'Concepts/Backend/SystemMaintainerArea/InstallToolHash': {
+    loggedOut: true,
+    before: () => writeFileSync(enableInstallTool, ''),
+    url: `${baseUrl}/typo3/install`,
+    prepare: async (window) => {
+      await window.locator('input[type="password"]').first().fill('my-new-password');
+      await window.locator('input[type="password"]').first().press('Enter');
+      const message = window.getByText(/Calculated hash: \$argon2/).last();
+      await message.waitFor();
+      await message.evaluate((element, hash) => {
+        element.textContent = element.textContent.replace(/\$argon2\S+/, hash);
+      }, documentedHash);
+      await window.evaluate(() => document.activeElement?.blur());
+      await outline(message);
+    },
+    from: '.typo3-install-content',
+    to: '.t3js-login-output',
     cleanup: () => rmSync(enableInstallTool, { force: true }),
   },
   // The dialog "Manage System Maintainers" of the System > Settings module,
@@ -1204,7 +1271,9 @@ const take = async (name) => {
       clip = { x: 0, y: 0, width: 1280, height: until.y + until.height + margin };
     } else {
       const box = await window.locator(screenshot.from).first().boundingBox();
-      clip = { x: box.x - margin, y: box.y - margin, width: box.width + 2 * margin, height: box.height + 2 * margin };
+      // Down to the element named in "to", if the rest does not matter
+      const end = await window.locator(screenshot.to ?? screenshot.from).first().boundingBox();
+      clip = { x: box.x - margin, y: box.y - margin, width: box.width + 2 * margin, height: end.y + end.height - box.y + 2 * margin };
     }
     const image = await window.screenshot({ clip });
     await context.close();
