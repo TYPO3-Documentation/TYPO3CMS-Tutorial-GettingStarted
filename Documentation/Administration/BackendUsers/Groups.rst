@@ -50,14 +50,18 @@ Grant access to the user_upload folder (file mounts)
 ====================================================
 
 The :ref:`automatically created user groups <backend-users-groups-quick>` from
-the previous step have access to the :guilabel:`Media` module, however, as
-the file mount is created automatically, they will only see an error message:
+the previous step have access to the :guilabel:`Media` module. The command also
+creates the file mount "User Upload" for the folder :file:`user_upload` and
+assigns it to both groups, so their users can upload files.
+
+If you create a group yourself, it has no file mount. Its users only see an
+error message:
 
 ..  figure:: /Images/ManualScreenshots/BackendUser/MissingFolderPermissions.png
     :zoom: gallery
     :alt: Error message: Missing folder permissions. You have no access to the folder "1:/user_upload/".
 
-    Error message when a user with the auto-generated groups opens the :guilabel:`Media` module
+    Error message when a user without a file mount opens the :guilabel:`Media` module
 
 Unless your users or their groups have at least one file mount they will not be
 able to upload files including images.
@@ -65,7 +69,7 @@ able to upload files including images.
 To create a file mount, go to the backend module :guilabel:`Media`
 then choose the folder in which you want to create a file mount.
 
-Right click on the folder in the directory tree and choose "New Filemount"
+Right click on the folder in the directory tree and choose "New file mount"
 from the context menu:
 
 ..  figure:: /Images/ManualScreenshots/BackendUser/CreateNewFilemount.png
