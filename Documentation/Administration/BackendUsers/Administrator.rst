@@ -92,6 +92,10 @@ already switched on:
 
     Enter a username and a password.
 
+A new account is disabled. Before you save the form, open the tab
+:guilabel:`Access` and switch on :guilabel:`Enabled`. Otherwise, the new
+administrator cannot log in.
+
 You can :ref:`Grant System Maintainer rights <backend-users-system-maintainer>`
 in module :guilabel:`System > Maintenance` later on.
 
