@@ -81,6 +81,35 @@ $process(['sys_template' => ['NEW1' => [
     'config' => "page = PAGE\npage.10 = TEXT\npage.10.value = Hello world!\n",
 ]]]);
 
+// Backend users next to the administrator j.doe: an editor and an advanced
+// editor, in the groups that "typo3 setup:begroups:default" created, an
+// editor whose group has no file mount, and an administrator whose account
+// is disabled. An account needs access to the live workspace to open any
+// module. They have the password of j.doe, so screenshots.mjs can log in as
+// them.
+$groups = [];
+foreach (['Editor', 'Advanced Editor'] as $title) {
+    $groups[$title] = (int)GeneralUtility::makeInstance(ConnectionPool::class)
+        ->getConnectionForTable('be_groups')
+        ->select(['uid'], 'be_groups', ['title' => $title])
+        ->fetchOne();
+}
+$user = ['pid' => 0, 'password' => 'Screenshots-2026!', 'disable' => 0, 'workspace_perms' => 1];
+$process([
+    'be_groups' => ['NEW0' => [
+        'pid' => 0,
+        'title' => 'Authors',
+        'groupMods' => 'web_layout,media_management',
+        'hidden' => 0,
+    ]],
+    'be_users' => [
+        'NEW1' => $user + ['username' => 'e.doe', 'usergroup' => $groups['Editor']],
+        'NEW2' => $user + ['username' => 'a.doe', 'usergroup' => $groups['Advanced Editor']],
+        'NEW3' => $user + ['username' => 'n.doe', 'usergroup' => 'NEW0'],
+        'NEW4' => ['disable' => 1] + $user + ['username' => 'm.doe', 'admin' => 1],
+    ],
+]);
+
 // The root page of the demo site of the Camino theme
 $uids['camino'] = GeneralUtility::makeInstance(SiteFinder::class)
     ->getSiteByIdentifier('camino')->getRootPageId();
