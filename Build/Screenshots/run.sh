@@ -28,6 +28,9 @@ ${PHP_RUN} .Build/bin/typo3 configuration:set SYS/trustedHostsPattern '.*'
 # whose address is not 127.0.0.1.
 ${PHP_RUN} .Build/bin/typo3 configuration:set SYS/devIPmask '*'
 ${PHP_RUN} .Build/bin/typo3 configuration:set SYS/displayErrors 1
+# The backend user groups "Editor" and "Advanced Editor", which the users of
+# create-records.php belong to
+${PHP_RUN} .Build/bin/typo3 setup:begroups:default --groups=Both
 ${PHP_RUN} php Build/Screenshots/create-records.php
 ${PHP_RUN} .Build/bin/typo3 cache:flush
 
