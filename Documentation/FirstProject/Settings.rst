@@ -38,18 +38,20 @@ Global settings for installed extensions, including some that are part of a
 default installation, can be made in the
 :guilabel:`System > Settings > Extension Configuration` submodule.
 
-..  figure:: /Images/ManualScreenshots/AdminTools/ExtensionConfiguration.png
+..  figure:: /Images/GeneratedScreenshots/FirstProject/Settings/ExtensionConfiguration.png
     :zoom: gallery
-    :alt: Screenshot demonstration the location of the Extension Configuration in module "Settings"
+    :alt: Module "System > Settings" (marked) with the button "Configure
+        extensions…" (marked) on the card "Extension Configuration"
 
     You can find the global Extension Configuration in module Settings
 
 After opening the submodule, you can make your changes and hit "Save":
 
 
-..  figure:: /Images/ManualScreenshots/AdminTools/ExtensionConfigurationDetail.png
+..  figure:: /Images/GeneratedScreenshots/FirstProject/Settings/ExtensionConfigurationDetail.png
     :zoom: gallery
-    :alt: Screenshot of the Extension Configuration submodule
+    :alt: Dialog "Extension Configuration" with a text in the field "Footnote"
+        of the extension "backend" and the button that saves it (marked)
 
     Make changes and hit "Save".
 
