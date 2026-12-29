@@ -93,9 +93,10 @@ You **must** now enter the Install Tool password.
 Or you can set a new password by entering your desired password on the
 Install Tool login page, then copying the calculated hash:
 
-..  figure:: /Images/ManualScreenshots/AdminTools/InstallToolHash.png
+..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/SystemMaintainerArea/InstallToolHash.png
     :zoom: lightbox
-    :alt: Screenshot demonstrating copying the calculated hash in the install tool
+    :alt: Login of the Install Tool after a wrong password: the error message
+        (marked) contains the calculated hash
 
     Copy the calculated hash
 
