@@ -75,6 +75,46 @@ const openRecordMenu = (table) => async (frame) => {
   await frame.page().evaluate(() => document.activeElement?.blur());
 };
 
+// The shapes of the mouse pointer, whose tip is at 0,0: the arrow with a
+// dotted box that shows while something is dragged, and the cross that the
+// backend shows on an element that can be dragged
+const pointers = {
+  drag: '<path d="M0 0V17L4 13.2L6.6 19.2L9.4 18L6.8 12.2H12.2Z"/><rect x="10" y="15" width="10" height="8" stroke-dasharray="2 1.6"/>',
+  move: '<path d="M0 -11L4 -7H1.2V-1.2H7V-4L11 0L7 4V1.2H1.2V7H4L0 11L-4 7H-1.2V1.2H-7V4L-11 0L-7 -4V-1.2H-1.2V-7H-4Z"/>',
+};
+// Draws the mouse pointer at a position in the window, as a screenshot
+// does not contain it
+const drawPointer = (page, x, y, shape) => page.evaluate(([x, y, paths]) => {
+  const pointer = document.createElement('div');
+  pointer.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-24 -24 48 48"><g fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round">${paths}</g></svg>`;
+  Object.assign(pointer.style, {
+    position: 'fixed', left: `${x - 24}px`, top: `${y - 24}px`, width: '48px', height: '48px',
+    zIndex: '10001', pointerEvents: 'none',
+  });
+  document.body.appendChild(pointer);
+}, [x, y, pointers[shape]]);
+
+// The icon of the page type "Standard Page" above the page tree
+const standardPageIcon = '.tree-toolbar__drag-node[data-node-type="1"]';
+// Drags a new standard page below a page of the page tree, without dropping
+// it. The mouse stops at the lower edge of the page, where the tree draws
+// the line that shows the new position.
+const dragNewPageBelow = async (frame, uid) => {
+  const { mouse } = frame.page();
+  const icon = await frame.page().locator(standardPageIcon).boundingBox();
+  const node = await frame.page().locator(treeNode(uid)).boundingBox();
+  await mouse.move(icon.x + icon.width / 2, icon.y + icon.height / 2);
+  await mouse.down();
+  // The drag starts on the icon. Otherwise, the row where it starts would
+  // look hovered until the end.
+  await mouse.move(icon.x + icon.width / 2 + 6, icon.y + icon.height / 2, { steps: 6 });
+  await frame.page().waitForTimeout(200);
+  await mouse.move(node.x + 150, node.y + node.height / 2, { steps: 5 });
+  await mouse.move(node.x + 150, node.y + node.height - 3, { steps: 5 });
+  await frame.page().waitForTimeout(500);
+  await drawPointer(frame.page(), node.x + 150, node.y + node.height - 3, 'drag');
+};
+
 // Opens the context menu of a page in the page tree
 const openPageMenu = async (frame, uid) => {
   await frame.page().locator(`${treeNode(uid)} .node-contentlabel`).click({ button: 'right' });
@@ -450,6 +490,65 @@ const screenshots = {
     window: true,
     untilOutside: contextMenu,
     untilRight: true,
+  },
+  // The icons of the page types above the page tree, with the mouse pointer
+  // on "Standard Page"
+  'Concepts/Backend/PageTree/NewPageIcon': {
+    width: 1000,
+    url: layoutUrl(camino),
+    pageTree: true,
+    menu: 'Content',
+    prepare: async (frame) => {
+      await selectPage(frame, camino);
+      await expandPage(frame, camino);
+      const icon = frame.page().locator(standardPageIcon);
+      await outline(icon, -3);
+      const box = await icon.boundingBox();
+      await drawPointer(frame.page(), box.x + box.width - 5, box.y + box.height - 3, 'move');
+    },
+    window: true,
+    untilOutside: treeNode(packingList),
+    untilRight: true,
+  },
+  // A new standard page that is dragged below the page "Packing List"
+  'Concepts/Backend/PageTree/DragNewPage': {
+    width: 1000,
+    url: layoutUrl(camino),
+    pageTree: true,
+    menu: 'Content',
+    // The page that is dragged over looks hovered
+    hover: true,
+    prepare: async (frame) => {
+      await selectPage(frame, camino);
+      await expandPage(frame, camino);
+      await dragNewPageBelow(frame, packingList);
+    },
+    window: true,
+    untilOutside: '.dragging-tooltip',
+    untilRight: true,
+    // Outside of the page tree, the drop creates no page
+    cleanup: async (page) => {
+      await page.mouse.move(100, 20, { steps: 5 });
+      await page.mouse.up();
+    },
+  },
+  // The dialog that asks for the title of the new page after the drop
+  'Concepts/Backend/PageTree/NewPageTitle': {
+    width: 1000,
+    height: 560,
+    url: layoutUrl(camino),
+    pageTree: true,
+    menu: 'Content',
+    prepare: async (frame) => {
+      await selectPage(frame, camino);
+      await expandPage(frame, camino);
+      await dragNewPageBelow(frame, packingList);
+      await frame.page().mouse.up();
+      await frame.page().locator('typo3-backend-modal dialog[open]').waitFor();
+      await frame.page().waitForTimeout(3000);
+      await frame.page().evaluate(() => document.activeElement?.blur());
+    },
+    modal: true,
   },
   // The page "Packing List" in the frontend, down to its header with the
   // main menu. The page has no headline to end the image below.
