@@ -189,10 +189,14 @@ You can also create new pages using drag and drop.
 2.  Drag and drop a "Standard" page to its desired location in the page tree.
 
 
-    ..  figure:: /Images/ManualScreenshots/PageTree/Dragndop1.png
+    ..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/PageTree/NewPageIcon.png
+        :alt: The mouse pointer on the icon "Standard Page" (marked) in the row
+            of icons above the page tree
         :class: with-shadow
 
-    ..  figure:: /Images/ManualScreenshots/PageTree/Dragndop2.png
+    ..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/PageTree/DragNewPage.png
+        :alt: The label "Create new Standard Page" at the mouse pointer, and a
+            line below the page "Packing List" that shows the new position
         :class: with-shadow
 
 3.  A new page has now been created at the desired location.
@@ -200,7 +204,9 @@ You can also create new pages using drag and drop.
     By default it will be called "[Default Title]" which can be changed
     right away by entering a new title.
 
-    ..  figure:: /Images/ManualScreenshots/PageTree/Dragndop3.png
+    ..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/PageTree/NewPageTitle.png
+        :alt: Dialog "Create new page" with the empty, required field "Page
+            title"
         :class: with-shadow
 
 
