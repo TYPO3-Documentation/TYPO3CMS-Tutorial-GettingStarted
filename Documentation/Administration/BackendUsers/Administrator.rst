@@ -74,19 +74,23 @@ When you log into the backend (See `Backend login <https://docs.typo3.org/permal
 you can go to module `Administration > Users <https://docs.typo3.org/permalink/t3start:administration-modules-backend-users>`_
 and create a new administrator there.
 
-..  figure:: /Images/ManualScreenshots/BackendUser/CreateUser.png
+..  figure:: /Images/GeneratedScreenshots/Administration/BackendUsers/CreateUser.png
     :zoom: gallery
-    :alt: Screenshot of the "Backend Users" module demonstrating the location of the "Create new backend user" button in the module header
+    :alt: The button "Create admin", next to "Create editor", in the header of
+        the module Administration > Users
 
-    Open the module :guilabel:`Administration > Users` and click on "Create new backend user"
+    Open the module :guilabel:`Administration > Users` and click the button
+    :guilabel:`Create admin`.
 
-When creating the user check the "Admin" option:
+The form of a new administrator opens. The option :guilabel:`Admin` is
+already switched on:
 
-..  figure:: /Images/ManualScreenshots/BackendUser/CreateAdmin.png
+..  figure:: /Images/GeneratedScreenshots/Administration/BackendUsers/CreateAdmin.png
     :zoom: gallery
-    :alt: The Admin option is the first option in the tab "General" in the backend user edit form
+    :alt: The form "Create new Admin" on the tab "General": the option "Admin"
+        is switched on, with the fields "Username" and "Password" below it
 
-    When you check the Admin option the form needs to reload once. Answer the dialogue with "OK".
+    Enter a username and a password.
 
 You can :ref:`Grant System Maintainer rights <backend-users-system-maintainer>`
 in module :guilabel:`System > Maintenance` later on.
@@ -99,9 +103,11 @@ Using the Install Tool to create an administrator
 Access the Install Tool at `https://my-site.ddev.site/typo3/install` using
 the Install Tool password defined during the installation process.
 
-..  figure:: /Images/ManualScreenshots/BackendUser/InstallTool.png
+..  figure:: /Images/GeneratedScreenshots/Administration/BackendUsers/InstallTool.png
     :zoom: gallery
-    :alt: The Install Tool: Create Administrative User, Create new administrative users and grant them system maintainer privileges (optional).
+    :alt: The card "Create Administrative User" in the Install Tool: Create new
+        administrative users and grant them system maintainer privileges
+        (optional).
 
     In the module "Maintenance" module use the button "Create Administrator".
 
@@ -128,9 +134,10 @@ Using the module :guilabel:`System > Settings` and card
 "Manage System Maintainers Access" you can manage which administrator accounts
 should be granted "System Maintainer" rights.
 
-..  figure:: /Images/ManualScreenshots/BackendUser/ManageSystemMaintainers.png
+..  figure:: /Images/GeneratedScreenshots/Administration/BackendUsers/ManageSystemMaintainers.png
     :zoom: gallery
-    :alt: "Manage System Maintainers" window in the module System > Settings.
+    :alt: The dialog "Manage System Maintainers" with the open list of the
+        administrators: "j.doe", who is selected, and "[DISABLED] m.doe"
 
     Disabled backend admins are marked with [DISABLED], you can choose them any way.
 

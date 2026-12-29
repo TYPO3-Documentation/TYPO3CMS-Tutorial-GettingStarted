@@ -53,9 +53,10 @@ The :ref:`automatically created user groups <backend-users-groups-quick>` from
 the previous step have access to the :guilabel:`Media` module, however, as
 the file mount is created automatically, they will only see an error message:
 
-..  figure:: /Images/ManualScreenshots/BackendUser/MissingFolderPermissions.png
+..  figure:: /Images/GeneratedScreenshots/Administration/BackendUsers/NoFileMount.png
     :zoom: gallery
-    :alt: Error message: Missing folder permissions. You have no access to the folder "1:/user_upload/".
+    :alt: Error message "Folder not found. Could not find any folder to be
+        displayed." next to an empty folder tree
 
     Error message when a user with the auto-generated groups opens the :guilabel:`Media` module
 
@@ -68,9 +69,10 @@ then choose the folder in which you want to create a file mount.
 Right click on the folder in the directory tree and choose "New Filemount"
 from the context menu:
 
-..  figure:: /Images/ManualScreenshots/BackendUser/CreateNewFilemount.png
+..  figure:: /Images/GeneratedScreenshots/Administration/BackendUsers/CreateNewFilemount.png
     :zoom: gallery
-    :alt: New filemount option in the dropdown of a folder in the Media module in the TYPO3 backend
+    :alt: The option "New file mount" in the context menu of the folder
+        "user_upload" in the module Media
 
     Create a new filemount, give a name to it and save it
 
@@ -115,9 +117,11 @@ root page was created by an administrator and does not belong to a group.
 You can fix such page permissions recursively in the module :guilabel:`Administration >
 Permissions`.
 
-..  figure:: /Images/ManualScreenshots/BackendUser/PermissionsModule.png
+..  figure:: /Images/GeneratedScreenshots/Administration/BackendUsers/PermissionsModule.png
     :zoom: gallery
-    :alt: The page permissions module in the TYPO3 backend.
+    :alt: The module Permissions with the permissions of the owner, the group,
+        and everybody for each root page. The owner is "_cli_", and the group
+        is "[not set]".
 
 You can then fix the permissions recursively. It is recommended to have a group
 to which all editors belong. You can also assign this group to your

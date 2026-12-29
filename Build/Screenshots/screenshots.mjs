@@ -297,6 +297,26 @@ const newSiteConfiguration = async (frame) => {
   await frame.page().waitForTimeout(500);
 };
 
+// The modules below System ask for the password of the user again, in a
+// dialog that covers the backend. Enters it, if the dialog is open.
+const confirmPassword = async (page) => {
+  const dialog = page.locator('.modal-sudo-mode-verification[open]');
+  if (await dialog.count() > 0) {
+    await dialog.locator('input[type="password"]').fill(password);
+    await dialog.getByRole('button', { name: 'Verify', exact: true }).click();
+    await dialog.waitFor({ state: 'detached' });
+    // The module loads after the dialog closed. The network does not get
+    // idle again, so this waits for a moment instead.
+    await page.waitForTimeout(2000);
+  }
+};
+
+// The file that unlocks the Install Tool outside of the backend
+const enableInstallTool = '../../config/ENABLE_INSTALL_TOOL';
+// A folder of the folder tree in the Media module, by its identifier, such
+// as "1:/user_upload/"
+const folderNode = (identifier) => `#typo3-filestoragetree-tree .node[data-id="${encodeURIComponent(identifier)}"]`;
+
 const screenshots = {
   // The root page of the Camino demo in the Content > Layout module: the
   // module (1), the page in the page tree (2), the button "View webpage"
@@ -741,6 +761,123 @@ const screenshots = {
     until: openDropdown,
     untilSpace: 16,
   },
+  // The screenshots of the backend users come before the ones that cause an
+  // error, which the System Information in the top bar would count
+  // The Administration > Users module with the button "Create admin"
+  'Administration/BackendUsers/CreateUser': {
+    width: 1000,
+    url: moduleUrl('users/management'),
+    menu: 'Administration',
+    prepare: async (frame) => {
+      await outline(frame.getByRole('link', { name: 'Create admin' }).or(frame.getByRole('button', { name: 'Create admin' })).first(), 3);
+      // The time of the login and the pulsing dot of the user who is online
+      // would change the image with every run
+      await frame.addStyleTag({ content: '*, *::before, *::after { animation: none !important; }' });
+      await frame.locator('td.col-datetime').evaluateAll((cells) => {
+        for (const cell of cells.filter((cell) => /\d/.test(cell.textContent))) {
+          cell.textContent = '2026-12-01 09:00';
+        }
+      });
+    },
+    window: true,
+    until: 'table',
+  },
+  // The form that the button "Create admin" opens, with the option "Admin"
+  // switched on
+  'Administration/BackendUsers/CreateAdmin': {
+    width: 1000,
+    url: moduleUrl('users/management'),
+    menu: 'Administration',
+    prepare: async (frame) => {
+      await frame.getByRole('link', { name: 'Create admin' }).or(frame.getByRole('button', { name: 'Create admin' })).first().click();
+      await frame.waitForURL(/edit/);
+      await frame.waitForLoadState('networkidle');
+      await frame.locator(`${field('username')} input[data-formengine-input-name]`).first().fill('b.doe');
+      await frame.locator(`${field('password')} input[data-formengine-input-name]`).first().fill(password);
+      await frame.locator('h1').first().click();
+      await outline(frame.locator(field('admin')).first(), 3);
+      await frame.page().waitForTimeout(500);
+    },
+    window: true,
+    until: field('password'),
+    untilSpace: 16,
+  },
+  // The card "Create Administrative User" of the Install Tool, opened
+  // outside of the backend with the password of the Install Tool, which the
+  // setup sets to the one of the administrator
+  'Administration/BackendUsers/InstallTool': {
+    loggedOut: true,
+    before: () => writeFileSync(enableInstallTool, ''),
+    url: `${baseUrl}/typo3/install`,
+    prepare: async (window) => {
+      await window.locator('input[type="password"]').first().fill(password);
+      await window.locator('input[type="password"]').first().press('Enter');
+      const card = window.locator('.card', { hasText: 'Create Administrative User' }).first();
+      await card.waitFor();
+      await outline(card, 3);
+    },
+    until: '.card:has-text("Create Administrative User")',
+    cleanup: () => rmSync(enableInstallTool, { force: true }),
+  },
+  // The dialog "Manage System Maintainers" of the System > Settings module,
+  // with the open list, which marks the disabled administrator
+  'Administration/BackendUsers/ManageSystemMaintainers': {
+    width: 1000,
+    url: moduleUrl('system/settings'),
+    menu: 'System',
+    prepare: async (frame) => {
+      await frame.getByRole('button', { name: /Manage System Maintainers/ }).click();
+      await frame.page().locator('select-pure').first().waitFor();
+      await frame.page().waitForTimeout(500);
+      await frame.page().locator('select-pure').first().click();
+      await frame.page().waitForTimeout(500);
+    },
+    modal: true,
+  },
+  // The Media module of an editor whose group has no file mount
+  'Administration/BackendUsers/NoFileMount': {
+    width: 1000,
+    user: 'n.doe',
+    url: moduleUrl('file/list'),
+    menu: 'Media',
+    pageTree: true,
+    window: true,
+    until: '.callout, .alert',
+    untilSpace: 16,
+  },
+  // The context menu of the folder "user_upload" in the folder tree of the
+  // Media module, with "New file mount"
+  'Administration/BackendUsers/CreateNewFilemount': {
+    width: 1000,
+    url: moduleUrl('file/list', '1:/user_upload/'),
+    menu: 'Media',
+    pageTree: true,
+    prepare: async (frame) => {
+      await frame.page().locator(folderNode('1:/user_upload/')).first().click({ button: 'right' });
+      await frame.page().locator(contextMenu).first().waitFor();
+      await frame.page().waitForTimeout(500);
+      await frame.page().evaluate(() => document.activeElement?.blur());
+      await outline(frame.page().locator(menuItem('New file mount')).first(), -3);
+    },
+    window: true,
+    untilOutside: contextMenu,
+    // The files right of it show the date of the run
+    untilRight: true,
+  },
+  // The Administration > Permissions module with the root pages
+  'Administration/BackendUsers/PermissionsModule': {
+    // Wide enough for the buttons at the end of each row
+    width: 1440,
+    url: moduleUrl('users/permissions', 0),
+    menu: 'Administration',
+    pageTree: true,
+    prepare: async (frame) => {
+      await selectPage(frame, 0);
+    },
+    window: true,
+    until: 'table',
+    untilSpace: 16,
+  },
   // The module with the list of the root pages without a site configuration,
   // as in a new installation. The site of the Camino demo, which the
   // tutorial has not created at this point, is hidden.
@@ -1050,6 +1187,9 @@ const take = async (name) => {
     // A window of its own, without the session of the other screenshots
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, extraHTTPHeaders: screenshot.headers });
     const window = await context.newPage();
+    if (screenshot.before) {
+      await screenshot.before(window);
+    }
     await window.goto(screenshot.url);
     await window.waitForLoadState('networkidle');
     if (process.env.DUMP) {
@@ -1083,6 +1223,7 @@ const take = async (name) => {
   }
   await page.goto(screenshot.url);
   await page.waitForLoadState('networkidle');
+  await confirmPassword(page);
   const frame = page.frame({ name: 'list_frame' });
   await frame.waitForLoadState('networkidle');
   // The backend remembers the last tab of a form, so a form opens the tab

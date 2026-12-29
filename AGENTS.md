@@ -26,7 +26,8 @@ The screenshots in `Documentation/Images/GeneratedScreenshots/` come from a
 TYPO3 instance with the demo site of the Camino theme, which the Core ships
 and which the Quickstart uses. The backend runs without debug mode, so it
 looks as a new user sees it. Screenshots are taken as the administrator
-`j.doe`.
+`j.doe`, unless an entry names another `user` that
+`Build/Screenshots/create-records.php` creates.
 
 To add a screenshot:
 
