@@ -1,0 +1,6 @@
+# Hidden, so the screenshots of the available sets do not list it
+name: my-vendor/apple-set
+label: Apple
+hidden: true
+dependencies:
+  - my-vendor/banana-set

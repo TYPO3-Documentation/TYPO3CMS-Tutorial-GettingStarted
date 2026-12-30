@@ -316,8 +316,11 @@ const siteWithInvalidSet = () => writeExampleSite({ dependencies: ['my-vendor/my
 // as after the language with ID 0 was deleted
 const siteWithoutDefaultLanguage = () => writeExampleSite({ languageId: 1 });
 
-// The tree of the setup in the submodule "Active TypoScript"
+// A site configuration of the start page whose set "Apple" overrides a value
+// of the set "Banana", and that value in the submodule "Active TypoScript"
+const siteWithOverriddenValue = () => writeExampleSite({ dependencies: ['my-vendor/apple-set'] });
 const setupTree = '#typoscript-active-setup-ast-body';
+const overriddenValue = `${setupTree} .treelist-group:has(.treelist-value:text-is("Apple")) .treelist-label a`;
 
 // Shows the TypoScript of the site in the submodule "Active TypoScript". The
 // start page also has a TypoScript record, and the module remembers which of
@@ -1105,6 +1108,43 @@ const screenshots = {
     window: true,
     until: '.panel:has(#panel-tree-heading-setup)',
     untilSpace: 16,
+    cleanup: removeExampleSite,
+  },
+  // The setup in the submodule "Active TypoScript", for a site whose set
+  // "Apple" overrides a value of the set "Banana": the name of the property
+  // that opens the list of its definitions
+  'Concepts/Backend/ActiveTypoScript': {
+    width: 1000,
+    before: siteWithOverriddenValue,
+    url: moduleUrl('typoscript/active', startPage),
+    prepare: async (frame) => {
+      await selectSiteTypoScript(frame);
+      await expandSetup(frame, ['page', '20']);
+      await outline(frame.locator(overriddenValue).first());
+      await frame.page().mouse.move(0, 0);
+      await frame.page().waitForTimeout(500);
+    },
+    from: 'h2:text-is("Setup")',
+    to: '.panel:has(#panel-tree-heading-setup)',
+    cleanup: removeExampleSite,
+  },
+  // The definitions of that property, after a click on its name
+  'Concepts/Backend/ActiveTypoScriptDefinedIn': {
+    width: 1000,
+    before: siteWithOverriddenValue,
+    url: moduleUrl('typoscript/active', startPage),
+    prepare: async (frame) => {
+      await selectSiteTypoScript(frame);
+      // The click works while the tree is still collapsed
+      await Promise.all([
+        frame.waitForNavigation(),
+        frame.locator(overriddenValue).first().evaluate((link) => link.click()),
+      ]);
+      await frame.waitForLoadState('networkidle');
+      await outline(frame.locator('h2:text-is("Defined in") + ol'));
+    },
+    from: 'h1',
+    to: 'h2:text-is("Defined in") + ol',
     cleanup: removeExampleSite,
   },
   // The System > Settings module with the button that opens the dialog

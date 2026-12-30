@@ -1,0 +1,4 @@
+# Hidden, so the screenshots of the available sets do not list it
+name: my-vendor/banana-set
+label: Banana
+hidden: true
