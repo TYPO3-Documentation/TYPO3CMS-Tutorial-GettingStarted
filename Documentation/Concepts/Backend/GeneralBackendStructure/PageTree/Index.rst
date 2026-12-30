@@ -184,10 +184,8 @@ You can also create new pages using drag and drop.
 
 ..  rst-class:: bignums
 
-1.  Clicking on the "Create new pages" icon (top left of the page tree)
-
-2.  Drag and drop a "Standard" page to its desired location in the page tree.
-
+#.  Drag the icon "Standard Page" from above the page tree to the desired
+    location in the page tree.
 
     ..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/PageTree/NewPageIcon.png
         :alt: The mouse pointer on the icon "Standard Page" (marked) in the row
@@ -199,10 +197,10 @@ You can also create new pages using drag and drop.
             line below the page "Packing List" that shows the new position
         :class: with-shadow
 
-3.  A new page has now been created at the desired location.
+#.  Enter a title in the dialog "Create new page" and follow its steps.
 
-    By default it will be called "[Default Title]" which can be changed
-    right away by entering a new title.
+    TYPO3 creates the page at the desired location after you confirm your
+    entries.
 
     ..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/PageTree/NewPageTitle.png
         :alt: Dialog "Create new page" with the empty, required field "Page
