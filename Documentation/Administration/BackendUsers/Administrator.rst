@@ -88,6 +88,10 @@ When creating the user check the "Admin" option:
 
     When you check the Admin option the form needs to reload once. Answer the dialogue with "OK".
 
+A new account is disabled. Before you save the form, open the tab
+:guilabel:`Access` and switch on :guilabel:`Enabled`. Otherwise, the new
+administrator cannot log in.
+
 You can :ref:`Grant System Maintainer rights <backend-users-system-maintainer>`
 in the Admin Tools later on.
 
