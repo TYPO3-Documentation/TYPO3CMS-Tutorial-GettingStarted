@@ -96,23 +96,32 @@ const drawPointer = (page, x, y, shape) => page.evaluate(([x, y, paths]) => {
 
 // The icon of the page type "Standard Page" above the page tree
 const standardPageIcon = '.tree-toolbar__drag-node[data-node-type="1"]';
-// Drags a new standard page below a page of the page tree, without dropping
-// it. The mouse stops at the lower edge of the page, where the tree draws
-// the line that shows the new position.
-const dragNewPageBelow = async (frame, uid) => {
+// Drags a new standard page to a page of the page tree, without dropping it.
+// The mouse stops in the middle of the page, which makes the new page its
+// subpage, or with "below" at its lower edge, where the tree draws the line
+// that shows the new position.
+const dragNewPage = async (frame, uid, { below = false } = {}) => {
   const { mouse } = frame.page();
   const icon = await frame.page().locator(standardPageIcon).boundingBox();
   const node = await frame.page().locator(treeNode(uid)).boundingBox();
+  const x = node.x + 150;
+  const middle = node.y + node.height / 2;
+  const y = below ? node.y + node.height - 3 : middle;
   await mouse.move(icon.x + icon.width / 2, icon.y + icon.height / 2);
   await mouse.down();
   // The drag starts on the icon. Otherwise, the row where it starts would
   // look hovered until the end.
   await mouse.move(icon.x + icon.width / 2 + 6, icon.y + icon.height / 2, { steps: 6 });
   await frame.page().waitForTimeout(200);
-  await mouse.move(node.x + 150, node.y + node.height / 2, { steps: 5 });
-  await mouse.move(node.x + 150, node.y + node.height - 3, { steps: 5 });
+  await mouse.move(x, middle, { steps: 5 });
+  await mouse.move(x, y, { steps: 5 });
   await frame.page().waitForTimeout(500);
-  await drawPointer(frame.page(), node.x + 150, node.y + node.height - 3, 'drag');
+  await drawPointer(frame.page(), x, y, 'drag');
+};
+// Ends the drag outside of the page tree, where it creates no page
+const cancelDrag = async (page) => {
+  await page.mouse.move(100, 20, { steps: 5 });
+  await page.mouse.up();
 };
 
 // Opens the context menu of a page in the page tree
@@ -425,6 +434,26 @@ const screenshots = {
     // The module ends at the top bar of the backend above
     margin: 0,
   },
+  // A new standard page that is dragged onto the page "Camino", which makes
+  // it a subpage, with the icon where the drag started
+  'Quickstart/AddPage': {
+    width: 1000,
+    url: layoutUrl(camino),
+    pageTree: true,
+    menu: 'Content',
+    // The page that is dragged over looks hovered
+    hover: true,
+    prepare: async (frame) => {
+      await selectPage(frame, camino);
+      await expandPage(frame, camino);
+      await outline(frame.page().locator(standardPageIcon), -3);
+      await dragNewPage(frame, camino);
+    },
+    window: true,
+    untilOutside: '.dragging-tooltip',
+    untilRight: true,
+    cleanup: cancelDrag,
+  },
   // The context menu of a page that is disabled, with the pointer on
   // "Enable". The page "FAQs" is disabled for the screenshot only.
   'Quickstart/PageEnable': {
@@ -536,16 +565,12 @@ const screenshots = {
     prepare: async (frame) => {
       await selectPage(frame, camino);
       await expandPage(frame, camino);
-      await dragNewPageBelow(frame, packingList);
+      await dragNewPage(frame, packingList, { below: true });
     },
     window: true,
     untilOutside: '.dragging-tooltip',
     untilRight: true,
-    // Outside of the page tree, the drop creates no page
-    cleanup: async (page) => {
-      await page.mouse.move(100, 20, { steps: 5 });
-      await page.mouse.up();
-    },
+    cleanup: cancelDrag,
   },
   // The dialog that asks for the title of the new page after the drop
   'Concepts/Backend/PageTree/NewPageTitle': {
@@ -557,7 +582,7 @@ const screenshots = {
     prepare: async (frame) => {
       await selectPage(frame, camino);
       await expandPage(frame, camino);
-      await dragNewPageBelow(frame, packingList);
+      await dragNewPage(frame, packingList, { below: true });
       await frame.page().mouse.up();
       await frame.page().locator('typo3-backend-modal dialog[open]').waitFor();
       await frame.page().waitForTimeout(3000);
@@ -789,6 +814,34 @@ const screenshots = {
     until: siteCard('camino'),
     // Below the numbers at the buttons
     untilSpace: 24,
+  },
+  // The field "Sets for this Site" of the site configuration, with the theme
+  // of the Quickstart instead of the default theme, which its set depends on
+  // (1), the button "Save" (2), and the button to clear the caches (3). The
+  // example site package in Build/Screenshots/Packages/my_sitepackage
+  // provides the set.
+  'Quickstart/IncludeThemeSet': {
+    width: 1000,
+    height: 500,
+    url: sitesUrl,
+    prepare: async (frame) => {
+      await frame.locator(siteButton('camino', 'Edit site configuration')).first().click();
+      await frame.waitForURL(/edit/);
+      await frame.waitForLoadState('networkidle');
+      const sets = frame.locator(field('dependencies')).first();
+      const selected = sets.locator('select[data-formengine-input-name]').first();
+      await selected.selectOption('typo3/theme-camino');
+      await sets.locator('.t3js-btn-removeoption').click();
+      await sets.locator('option[value="myvendor/theme_pluto"]').first().click();
+      await frame.page().waitForTimeout(500);
+      await frame.page().evaluate(() => document.activeElement?.blur());
+      await sets.evaluate((element) => element.scrollIntoView({ block: 'end', behavior: 'instant' }));
+      await frame.page().waitForTimeout(500);
+      await badge(selected, 1, 'center');
+      await badge(frame.locator('.module-docheader button[name="_savedok"]').first(), 2);
+      await badge(frame.page().locator(toolbarItem('clearcache')).first(), 3, 'below');
+    },
+    window: true,
   },
   // The settings of the Camino theme, with another color scheme and the
   // fixed header, before they are saved
