@@ -40,7 +40,7 @@ chain of PHP files and lines that led to the error. It is what you need when
 you ask for help, in a bug report or in a support channel. Send it as text
 rather than as a screenshot, which usually cuts the trace off.
 
-..  figure:: /Images/ManualScreenshots/ErrorHandling/exception-header-copy-path.png
+..  figure:: /Images/GeneratedScreenshots/Troubleshooting/ErrorPage.png
     :alt: Error page with the heading "Whoops, looks like something went
         wrong.", the buttons Toggle details and Copy plaintext stack trace in
         its header, and a Copy path button beside the first file of the trace

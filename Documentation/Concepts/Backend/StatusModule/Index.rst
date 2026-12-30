@@ -21,7 +21,11 @@ you quickly identify which pages are translated and which are
 not. You can also so set how many levels down the page tree you
 wish to analyze.
 
-..  figure:: /Images/ManualScreenshots/Modules/LocalizationOverview.png
+..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/LocalizationOverview.png
     :class: with-shadow
+    :alt: Module "Content > Status" with the "Localization Overview" of the
+        page "Camino" and the pages below it, where the column "German" shows
+        a translation of the pages "Camino" and "Packing List", and an empty
+        checkbox for every other page
 
     Viewing translation status, two levels deep
