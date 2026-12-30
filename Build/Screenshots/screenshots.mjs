@@ -374,6 +374,73 @@ const saveBackendConfiguration = '#collapse-backend button:has-text("configurati
 // as "1:/user_upload/"
 const folderNode = (identifier) => `#typo3-filestoragetree-tree .node[data-id="${encodeURIComponent(identifier)}"]`;
 
+// The site configuration with the invalid set, at a path of the instance, so
+// its frontend can be opened, which shows the error page
+const exampleSitePath = '/example-site/';
+const openInvalidSiteInFrontend = () => {
+  siteWithInvalidSet();
+  const file = '../../config/sites/example_site/config.yaml';
+  writeFileSync(file, readFileSync(file, 'utf8').replace(/^base: .*$/m, `base: '${exampleSitePath}'`));
+};
+
+// Changes records like the page tree does, with the rights of the user who
+// is logged in. The keys are the parameters of the DataHandler, such as
+// "data[pages][1][title]".
+const processRecords = (page, parameters) => page.evaluate(async (parameters) => {
+  const response = await fetch(TYPO3.settings.ajaxUrls.record_process, { method: 'POST', body: new URLSearchParams(parameters) });
+  const result = await response.json();
+  if (result.hasErrors) {
+    throw new Error(JSON.stringify(result.messages));
+  }
+}, parameters);
+
+// Adds German to the demo site and translates some of its pages, only for
+// the screenshot that shows the translations: the other screenshots show the
+// site as the theme sets it up.
+const caminoConfiguration = '../../config/sites/camino/config.yaml';
+const caminoTranslations = { [camino]: 'Camino', [packingList]: 'Packliste' };
+let caminoWithoutTranslations;
+const translateCamino = async (page) => {
+  caminoWithoutTranslations = readFileSync(caminoConfiguration, 'utf8');
+  writeFileSync(caminoConfiguration, caminoWithoutTranslations.replace(/^languages:\n/m, [
+    'languages:',
+    '  -',
+    '    title: German',
+    "    enabled: '1'",
+    '    locale: de-DE',
+    '    base: /de/',
+    '    flag: de',
+    "    languageId: '1'",
+    '',
+  ].join('\n')));
+  rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
+  const parameters = {};
+  for (const [uid, title] of Object.entries(caminoTranslations)) {
+    const record = `data[pages][NEW${uid}]`;
+    Object.assign(parameters, {
+      // A translation is next to its page, not below it
+      [`${record}[pid]`]: Number(uid) === camino ? 0 : camino,
+      [`${record}[sys_language_uid]`]: 1,
+      [`${record}[l10n_parent]`]: uid,
+      [`${record}[title]`]: title,
+      [`${record}[hidden]`]: 0,
+    });
+  }
+  await processRecords(page, parameters);
+};
+// Deletes the translations, which the Localization Overview still shows, and
+// removes German from the demo site
+const removeCaminoTranslations = async (page) => {
+  const uids = await page.frame({ name: 'list_frame' }).locator('#langTable td:nth-child(4) [data-contextmenu-uid]')
+    .evaluateAll((elements) => elements.map((element) => element.dataset.contextmenuUid));
+  if (uids.length !== Object.keys(caminoTranslations).length) {
+    throw new Error(`Found ${uids.length} translations to delete`);
+  }
+  await processRecords(page, Object.fromEntries(uids.map((uid) => [`cmd[pages][${uid}][delete]`, 1])));
+  writeFileSync(caminoConfiguration, caminoWithoutTranslations);
+  rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
+};
+
 const screenshots = {
   // The root page of the Camino demo in the Content > Layout module: the
   // module (1), the page in the page tree (2), the button "View webpage"
@@ -597,6 +664,39 @@ const screenshots = {
     url: `${baseUrl}/camino/packing-list`,
     prepare: async () => {},
     until: 'header',
+  },
+  // The detailed error page in the frontend of a site that uses an invalid
+  // set, down to the first file of the trace
+  'Troubleshooting/ErrorPage': {
+    loggedOut: true,
+    before: openInvalidSiteInFrontend,
+    url: `${baseUrl}${exampleSitePath}`,
+    prepare: async (page) => {
+      // The folder of this instance would differ on every computer
+      await page.locator('.trace-file-path').first().evaluate((element) => {
+        const { projectPath } = element.closest('.exception-page').dataset;
+        const path = element.querySelector('strong') ?? element;
+        path.textContent = path.textContent.replace(`${projectPath}.Build/`, '/var/www/html/');
+      });
+    },
+    until: '.trace-file-path',
+    cleanup: async () => {
+      rmSync('../../config/sites/example_site', { recursive: true, force: true });
+      rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
+    },
+  },
+  // The Localization Overview of the demo site, two levels deep, with one
+  // translation in German besides the one of the root page
+  'Concepts/Backend/LocalizationOverview': {
+    width: 1100,
+    before: translateCamino,
+    url: `${moduleUrl('web/info/translations', camino)}&depth=2`,
+    menu: 'Content',
+    window: true,
+    prepare: async () => {},
+    until: '#langTable',
+    untilSpace: 24,
+    cleanup: removeCaminoTranslations,
   },
   // The Content > Preview module with the Camino page
   'Concepts/Backend/PageTree/PreviewModule': {
@@ -832,7 +932,7 @@ const screenshots = {
       const selected = sets.locator('select[data-formengine-input-name]').first();
       await selected.selectOption('typo3/theme-camino');
       await sets.locator('.t3js-btn-removeoption').click();
-      await sets.locator('option[value="myvendor/theme_pluto"]').first().click();
+      await sets.locator('option[value="myvendor/theme-pluto"]').first().click();
       await frame.page().waitForTimeout(500);
       await frame.page().evaluate(() => document.activeElement?.blur());
       await sets.evaluate((element) => element.scrollIntoView({ block: 'end', behavior: 'instant' }));
