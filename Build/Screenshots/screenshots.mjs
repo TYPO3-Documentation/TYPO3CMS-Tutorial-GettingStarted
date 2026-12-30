@@ -441,6 +441,17 @@ const removeCaminoTranslations = async (page) => {
   rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
 };
 
+// Opens the menu "System Information" and follows its link to the errors in
+// the log. The backend then no longer counts them in the top bar, where the
+// next screenshots would show the counter.
+const markErrorsAsSeen = async (page) => {
+  await page.goto(moduleUrl('dashboard'));
+  await page.waitForLoadState('networkidle');
+  await openToolbarMenu(page.frame({ name: 'list_frame' }), 'systeminformation');
+  await page.locator(`${toolbarMenu('systeminformation')} [data-systeminformation-message-module] a`).first().click();
+  await page.waitForLoadState('networkidle');
+};
+
 const screenshots = {
   // The root page of the Camino demo in the Content > Layout module: the
   // module (1), the page in the page tree (2), the button "View webpage"
@@ -1308,6 +1319,7 @@ const screenshots = {
     url: layoutUrl(newSite),
     frontend: newSiteFrontend,
     frontendElement: '.trace-head',
+    cleanup: markErrorsAsSeen,
   },
   // The context menu of the hidden root page, with the pointer on "Enable"
   'FirstProject/CreateRootPage/EnablePage': {
