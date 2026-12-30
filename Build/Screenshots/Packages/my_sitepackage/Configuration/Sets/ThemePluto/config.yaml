@@ -1,5 +1,5 @@
 # The set of the theme that the Quickstart creates with the Kickstarter
-name: myvendor/theme_pluto
+name: myvendor/theme-pluto
 label: Theme Pluto
 dependencies:
   - typo3/theme-camino
