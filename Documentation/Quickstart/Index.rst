@@ -139,9 +139,10 @@ Adding subpages
 
 In the page tree, you can add new pages via drag and drop:
 
-..  figure:: /Images/ManualScreenshots/Quickstart/page_adding.png
+..  figure:: /Images/GeneratedScreenshots/Quickstart/AddPage.png
     :zoom: gallery
-    :alt: Screenshot of the page tree while a new standard page is added via drag and drop
+    :alt: The icon "Standard Page" (marked) above the page tree, and the mouse
+        pointer that drags a new standard page onto the page "Camino"
     :width: 500px
 
     Drag a standard page into the page tree.
@@ -296,13 +297,16 @@ and custom CSS styles and/or JavaScript files:
 
 Now add the new theme as a dependency in the site configuration:
 
-..  figure:: /Images/ManualScreenshots/Quickstart/activate_local_theme.png
+..  figure:: /Images/GeneratedScreenshots/Quickstart/IncludeThemeSet.png
     :zoom: gallery
-    :alt: Screenshot of site settings section "Sets for this Site" with the new theme selected
-    :width: 250px
+    :alt: Site configuration with "Theme Pluto" as the selected item in the
+        field "Sets for this Site" (1), the button "Save" (2), and the button
+        "Clear cache" in the top bar (3)
+    :width: 500px
 
     Go to module :guilabel:`Sites > Setup` and edit the configuration of your site.
-    Add the new theme to the sets for this site.
+    Add the new theme to the sets for this site (1), save (2), and clear the
+    caches (3).
 
 You can now copy any Fluid template, partial, or layout from the folder
 :folder:`vendor/typo3/theme-camino/Resources/Templates` into
