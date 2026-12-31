@@ -79,9 +79,11 @@ Debug the TypoScript in the backend module "Active TypoScript"
 Open the backend module
 :guilabel:`Sites > TypoScript > Active TypoScript`.
 
-..  figure:: ActiveTypoScript.png
+..  figure:: /Images/GeneratedScreenshots/Concepts/TypoScript/ActiveTypoScript.png
     :zoom: lightbox
-    :alt: Screenshot of the submodule "Active TypoScript" in the module "Sites > TypoScript"
+    :alt: Submodule "Active TypoScript" in the module "Sites > TypoScript", with
+        the menu of the submodules (marked) in the module header, and the
+        variable "page" (marked) of the "Hello, world." example in the setup
 
     Switch the submodules of module :guilabel:`Sites > TypoScript`
     using the Dropdown in the module header.
