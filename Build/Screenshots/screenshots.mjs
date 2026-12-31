@@ -6,7 +6,7 @@
 // below Documentation/Images/GeneratedScreenshots, without ".png". With DUMP
 // set, the HTML of each screen is also written to var/, to look up selectors.
 
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { chromium } from 'playwright';
 
@@ -276,17 +276,16 @@ const breakSiteConfiguration = () => {
   rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
 };
 
-// A site configuration of the start page that uses the set of the site
-// package in Build/Screenshots/Packages/my_sitepackage, which depends on a
-// set that no installed extension provides. The language has the flag
-// that matches its locale.
-const siteWithInvalidSet = () => {
+// Writes a site configuration of the start page with one language, English,
+// with the flag that matches its locale. It removes the cache of the site
+// configurations, so TYPO3 reads the file.
+const writeExampleSite = ({ dependencies = [], title = '' }) => {
   mkdirSync('../../config/sites/example_site', { recursive: true });
   writeFileSync('../../config/sites/example_site/config.yaml', [
     `rootPageId: ${startPage}`,
     "base: 'https://example-site.ddev.site/'",
-    'dependencies:',
-    '  - my-vendor/my-sitepackage',
+    ...(title ? [`websiteTitle: '${title}'`] : []),
+    ...(dependencies.length ? ['dependencies:', ...dependencies.map((set) => `  - ${set}`)] : []),
     'languages:',
     '  -',
     '    title: English',
@@ -298,6 +297,50 @@ const siteWithInvalidSet = () => {
     '',
   ].join('\n'));
   rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
+};
+
+// Removes the site configuration of the start page again. Its error would
+// add to the counter of the System Information in the top bar, once the
+// backend is loaded again.
+const removeExampleSite = () => {
+  rmSync('../../config/sites/example_site', { recursive: true, force: true });
+  rmSync('../../var/cache/code/core/sites-configuration.php', { force: true });
+};
+
+// A site configuration of the start page that uses the set of the site
+// package in Build/Screenshots/Packages/my_sitepackage, which depends on a
+// set that no installed extension provides
+const siteWithInvalidSet = () => writeExampleSite({ dependencies: ['my-vendor/my-sitepackage'] });
+
+// The tree of the setup in the submodule "Active TypoScript"
+const setupTree = '#typoscript-active-setup-ast-body';
+
+// Shows the TypoScript of the site in the submodule "Active TypoScript". The
+// start page also has a TypoScript record, and the module remembers which of
+// the two was selected last. The site has the uid -1.
+const selectSiteTypoScript = async (frame) => {
+  const record = frame.locator('select[name="selectedTemplate"]');
+  if (await record.inputValue() !== '-1') {
+    await Promise.all([frame.waitForNavigation(), record.selectOption('-1')]);
+    await frame.waitForLoadState('networkidle');
+  }
+};
+
+// Expands the setup in the submodule "Active TypoScript" down to the object
+// with the given path. The backend remembers what is expanded, so only the
+// rest is clicked.
+const expandSetup = async (frame, path) => {
+  await frame.page().waitForTimeout(500);
+  const items = path.map((name) => `li:has(> .treelist-group > .treelist-label > a:text-is("${name}"))`);
+  for (const toggle of [
+    '#panel-tree-heading-setup',
+    ...items.map((item, index) => `${[setupTree, ...items.slice(0, index + 1)].join(' ')} > .treelist-control`),
+  ]) {
+    if (await frame.locator(toggle).first().getAttribute('aria-expanded') === 'false') {
+      await frame.locator(toggle).first().click();
+      await frame.page().waitForTimeout(500);
+    }
+  }
 };
 
 // Deletes the root pages and the site configurations, as in an
@@ -435,6 +478,28 @@ const markErrorsAsSeen = async (page) => {
   await openToolbarMenu(page.frame({ name: 'list_frame' }), 'systeminformation');
   await page.locator(`${toolbarMenu('systeminformation')} [data-systeminformation-message-module] a`).first().click();
   await page.waitForLoadState('networkidle');
+};
+
+// Opens the menu "System Information" of the top bar and marks its button,
+// and the rows with the given titles with one frame, as they reach the edges
+// of the menu
+const openSystemInformation = async (frame, titles) => {
+  await openToolbarMenu(frame, 'systeminformation');
+  const row = (title) => frame.page().locator(`${toolbarMenu('systeminformation')} tr`, {
+    has: frame.page().locator('th', { hasText: title }),
+  });
+  // Rows that depend on the computer that takes the screenshots, and
+  // would change the image on every other one
+  for (const title of ['Debugger', 'GIT Revision', 'Operating System']) {
+    if (await row(title).count() > 0) {
+      await row(title).evaluate((element) => element.remove());
+    }
+  }
+  await outline(frame.page().locator(`${toolbarItem('systeminformation')} .toolbar-item-link`).first(), 3);
+  for (const title of titles) {
+    await row(title).first().evaluate((element) => element.classList.add('screenshot-marked'));
+  }
+  await outlineAll(frame.page(), '.screenshot-marked', { insetX: 6, radius: 6 });
 };
 
 const screenshots = {
@@ -874,22 +939,19 @@ const screenshots = {
     url: dashboardUrl,
     menu: 'Content',
     prepare: async (frame) => {
-      await openToolbarMenu(frame, 'systeminformation');
-      const row = (title) => frame.page().locator(`${toolbarMenu('systeminformation')} tr`, {
-        has: frame.page().locator('th', { hasText: title }),
-      });
-      // Rows that depend on the computer that takes the screenshots, and
-      // would change the image on every other one
-      for (const title of ['Debugger', 'GIT Revision', 'Operating System']) {
-        if (await row(title).count() > 0) {
-          await row(title).evaluate((element) => element.remove());
-        }
-      }
-      await outline(frame.page().locator(`${toolbarItem('systeminformation')} .toolbar-item-link`).first(), 3);
-      // One frame around both rows, which reach the edges of the menu
-      await row('TYPO3 Version').first().evaluate((element) => element.classList.add('screenshot-marked'));
-      await row('Installation Method').first().evaluate((element) => element.classList.add('screenshot-marked'));
-      await outlineAll(frame.page(), '.screenshot-marked', { insetX: 6, radius: 6 });
+      await openSystemInformation(frame, ['TYPO3 Version', 'Installation Method']);
+    },
+    window: true,
+    untilOutside: toolbarMenu('systeminformation'),
+    untilSpace: 12,
+  },
+  // The same menu with the application context
+  'Installation/ApplicationContext': {
+    width: 1000,
+    url: dashboardUrl,
+    menu: 'Content',
+    prepare: async (frame) => {
+      await openSystemInformation(frame, ['Application Context']);
     },
     window: true,
     untilOutside: toolbarMenu('systeminformation'),
@@ -1016,6 +1078,30 @@ const screenshots = {
     window: true,
     until: openDropdown,
     untilSpace: 16,
+  },
+  // The submodule "Active TypoScript" with the "Hello, world" example of the
+  // chapter, whose file lies next to the site configuration
+  'Concepts/TypoScript/ActiveTypoScript': {
+    width: 1000,
+    before: () => {
+      writeExampleSite({ title: 'Example site' });
+      copyFileSync('../../Documentation/Concepts/TypoScript/_minimal.typoscript', '../../config/sites/example_site/setup.typoscript');
+    },
+    url: moduleUrl('typoscript/active', startPage),
+    pageTree: true,
+    prepare: async (frame) => {
+      await selectPage(frame, startPage);
+      await selectSiteTypoScript(frame);
+      await expandSetup(frame, ['page', '10']);
+      await outline(frame.locator('.module-docheader .dropdown-toggle').first(), 3);
+      await outline(frame.locator(`${setupTree} .treelist-label a:text-is("page")`).first());
+      await frame.page().mouse.move(0, 0);
+      await frame.page().waitForTimeout(500);
+    },
+    window: true,
+    until: '.panel:has(#panel-tree-heading-setup)',
+    untilSpace: 16,
+    cleanup: removeExampleSite,
   },
   // The System > Settings module with the button that opens the dialog
   // "Extension Configuration"
