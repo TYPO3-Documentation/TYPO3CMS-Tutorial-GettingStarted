@@ -102,9 +102,39 @@ being set to "Banana" or "Apple".
 
 If the site set of our site package **depends** on the Banana set, the
 SitePackage set **overrides** the Banana set and the Active TypoScript submodule
-will show you the value "Apple" while it never mentions Banana.
+will show you the value "Apple".
 
 This module therefore shows you the compiled version of the TypoScript.
+
+..  versionadded:: 15.0
+    :changelog: feature-111712-1796979067
+
+    The submodule shows where a property is defined.
+
+To find out where the value comes from, click on the name of the property:
+
+..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/ActiveTypoScript.png
+    :zoom: lightbox
+    :alt: The setup in the submodule "Active TypoScript", with "page" and "20"
+        expanded, and the name of the property "value" (marked), which is set
+        to "Apple"
+
+    Click on the name of a property to see where it is defined
+
+The list "Defined in" contains every definition of the property with the name of
+the set, the file, and the line number:
+
+..  figure:: /Images/GeneratedScreenshots/Concepts/Backend/ActiveTypoScriptDefinedIn.png
+    :zoom: lightbox
+    :alt: The list "Defined in" (marked) with two entries: line 2 of the file
+        setup.typoscript in the set "my-vendor/banana-set", and line 2 of the
+        file setup.typoscript in the set "my-vendor/apple-set"
+
+    The set with "Apple" comes last, so it overrides the set with "Banana"
+
+The definitions are listed in the order in which TYPO3 evaluates them. The last
+one sets the final value, here "Apple". You can also see this list when you
+hover over the name of the property.
 
 The module can also be used to simulate what happens if certain
 :ref:`TypoScript Conditions <t3tsref:typoscript-syntax-implementing-custom-conditions>`
@@ -123,10 +153,9 @@ This submodule is helpful in debugging in which order TypoScript files were
 included and :ref:`@import <t3tsref:typoscript-syntax-import>` statements were
 resolved.
 
-If the "Banana" from the example in
-:ref:`Active TypoScript <site-management-typoscript-active>`
-was overridden, you can use this module to find out where it might have been
-overridden.
+If you only want to know where the "Banana" from the example was overridden,
+:ref:`Active TypoScript <site-management-typoscript-active>` shows you this
+directly. Use "Included TypoScript" to see the order of all included files.
 
 This module is also described in the TypoScript reference, chapter
 :ref:`Submodule "Included TypoScript" <t3tsref:typoscript-syntax-typoscript-templates-structure-analyzer>`.
