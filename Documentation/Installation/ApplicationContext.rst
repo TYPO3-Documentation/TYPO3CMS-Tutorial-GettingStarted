@@ -11,9 +11,10 @@
 TYPO3 Application context: Development or Production
 ====================================================
 
-..  figure:: _ApplicationContext/ApplicationContextInformation.png
+..  figure:: /Images/GeneratedScreenshots/Installation/ApplicationContext.png
     :zoom: lightbox
-    :alt: Screenshot showing the current application context in the "System Information" box
+    :alt: Open menu "System Information" (marked) in the top bar, where the row
+        "Application Context" (marked) shows "Production"
 
     The current application context is displayed on the top-right in the "System Information" box
 
